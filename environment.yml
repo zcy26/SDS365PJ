@@ -1,0 +1,16 @@
+name: IML_project
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - scipy
+  - matplotlib
+  - networkx
+  - tqdm
+  - pip:
+      - torch==2.15.0
+      - torch-geometric==2.8.1
