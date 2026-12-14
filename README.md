@@ -1,54 +1,44 @@
 # SDS365PJ
 
-
 ## Goal
 
-Define the Edwards-Anderson spin-glass model on a graph $G=(V,E)$:
+Find ground states or low-energy configurations of the Edwards–Anderson spin glass. On a graph $G=(V,E)$ with $N$ spins and $M$ undirected bonds, the energy is
+
 $$
-H(\{\sigma_i\}) =-j\sum_{(i,j)\in E}J_{ij}\sigma_i\sigma_j,
+H_J(\boldsymbol{\sigma})=-\sum_{\langle i,j\rangle\in E}J_{ij}\sigma_i\sigma_j,
+\qquad \sigma_i\in\{-1,+1\}.
 $$
-where $\sigma_i\in\{-1,+1\}$ are classical spins, and $J_{ij}$ are drawn from a Gaussian distribution.
-We want to find its ground state or low-energy state.
+
+The couplings $J_{ij}$ are fixed during a search. Each undirected bond is counted once in the energy.
 
 ## Basic Approach
-Finding the ground state of the spin glass is a combinatorial problem, and can be formulated as a markov decision process where we flip one spin in each step to lower the energy. Ref [1] proposes approach it through Reinforcement Learning (RL).
 
-Here we aims at a variation of the RL architecture proposed in [1], which we believed to be slightly more physically reasonable, and also easier to implement.
+We formulate the search as a sequence of single-spin flips. The Q-network scores each candidate flip from the current graph state. Its purpose is to estimate the future value of a move, which can differ from its immediate energy change. The design is inspired by DIRAC [1] and uses the simpler encoder specified in [model_architecture.md](model_architecture.md).
 
-Following approach: discussed with ChatGPT.
+### Finite-Horizon Deep Q-Learning
 
-### Finite Horizon Deep-Q learning
-For a fixed model ($J_{ij}$ fixed) with $M$ edges and $N$ spins, let $\bm{sigma}\in\{\pm 1\}^N$ be the spin configuration, $\bm{J}\in\mathbb{R}^M$ be the (fixed) edge weights, $\bm{n}\in\mathbb{Z}^N$ be the flip count of each spin (e.g., $n_i=2$ means spin $i$ has been flipped 2 times), and $t$ be the number of actions taken since the initial state. For the RL:
-1. One state of the model is $s=(\bm{Sigma}, \bm{J}, \bm{n}, t)$.
-2. An action $a\in\{1,\dots,N,\text{stop}\}$ is to flip one spin, or to stop flippin spins.
-3. The reward function $R(s,a)$ is the energy change of a flip, or 0 if $a$ is stop.
-4. The agent is allowed to do at most $T$ actions (finite-horizon), and we want it to minimize the energy by flippin spins from some initial configurations.
+1. The environment state is $s_t=(J,\boldsymbol{\sigma}_t,\mathbf C_t)$, where $C_i$ is the number of times spin $i$ has been flipped. The specified initial state has all spins $+1$ and all counts zero.
+2. An action flips one spin and increments its count. Every spin is available at each nonterminal step, including spins that have already been flipped. The episode has a budget of $T$ flips, with $1\leq T\leq N$ and $t=\sum_i C_i$. The network produces one score per spin.
+3. Flipping spin $i$ changes the energy by $\Delta H_i=2\sum_{j\in\mathcal N(i)}J_{ij}\sigma_i\sigma_j$. A reward defined as energy reduction would therefore be $-\Delta H_i$. Reward design, action selection, replay, and episode handling belong to the training pipeline.
 
-To learn such a spin-flipping agent, we use Deep-Q learning:
-1. Parametrize the Q-function as a neural network: $Q_{\theta}(s, a)$.
-2. Use DeepQ learning: collect a lot of transition data through simulation / on-the-fly generation: $(s, a, r, s')$.
-3. Use Bellman loss: $y=r+\gamma(1-t/T)\max_{a'}Q(s',a')$ if $s'$ does not terminate, or $y=r$ if $s'$ terminate, and use the loss $|y-Q(s,a)|^2$.
-4. TODO: need to figure out how to handle termination / stopping.
+The repository implements the Q-network and graph feature preparation. [The training-step example](examples/training_step.py) illustrates one TD update on fixed transitions using separate online and target networks.
 
-### Possible Neural Network Architecture
-We can implement. Since $R(s, a)$ is deterministic, we can implement $Q(s, a)=R(s,a)+f_\theta(s, a)$. The $f_\theta$ can be implemented as a message passsing graph neural network. The input is $s=(\bm{\sigma}, \bm{J}, \bm{n}, t)$, we output one number on each node $a=1,\dots,N$.
+### Neural Network Architecture
 
-1. Graph Embedding:
-    1. Input to GNN:
-       1. Define edge features: $e_{ij}=J_{ij}\sigma_i\sigma_j$, which is fully gauge invariant.
-       2. Define vertex features $v_i$: flip counts $n_i/T$, local stability $\lambda_i=\sum_{j\in\partial i B_{ij}}$ (or potentially higher moments like sum of $B^2$), degree $d_i$ (if not a regular graph), and history features if necessary (eg time since last flip).
-    2. Feature embedding: project features to higher dimension $y_{ij}=W_ee_{ij}+b_e$, $x_i^{(i)}=W_vv_{i}+b_v$ (or possibly through MLP). For simplicity edge features are fixed and node features are updated through message passing.
-    3. Message passing update:
-       1. Calculate message:
-         $$m_{i}^{(k)}=\sum_{j\in\partial i}MLP(x^{(k)}_i,x^{(k)}_j,y_{ij}).$$
-       2. message passing:
-         $$x_{i}^{(k+1)}=x_{i}^{(k)}+MLP(x_i^{(k)}, m_i^{(k)}).$$
-    4. After K layer of message passing, we obtain $x_i^{(k)}$.
+1. **Graph embedding.** [graph_features.py](graph_features.py) builds a PyTorch Geometric (PyG) graph. A physical bond is represented by two directed edges carrying the same signed feature $e_{ij}=J_{ij}\sigma_i\sigma_j$. The first node feature is local stability $\lambda_i=\sum_{j\in\mathcal N(i)}e_{ij}$. Callers can append an arbitrary number of columns, for example normalized flip counts $C_i/T$. For $p$ node features, the input tensors are `x` of shape `[N, p]`, `edge_index` of shape `[2, 2M]`, and `edge_attr` of shape `[2M, 1]`.
 
-2. Output layers:
-   1. Graph-level pooling: $z=\sum_i x_i^{(k)}$.
-   2. Output: $Q(s,a)=MLP(z, x_a^{(k)})$.
+   [q_network.py](q_network.py) projects the node features to width $d$ with a bias-free linear layer and ReLU. In each of $K$ message-passing rounds, the encoder sums signed neighbor messages:
 
+   $$
+   \mathbf m_i^{(k)}=\sum_{j\in\mathcal N(i)}e_{ij}\mathbf h_j^{(k-1)}.
+   $$
+
+   Separate linear projections map the neighbor sum and the previous node embedding to width $d/2$. The encoder concatenates the projections, applies ReLU, and concatenates the result with the previous embedding. A residual linear projection maps back to width $d$, followed by per-node $L^2$ normalization with an epsilon floor. All rounds reuse the same weights.
+
+2. **Output layers.** The network sums the final node embeddings within each graph, $\mathbf z_s=\sum_{i\in V}\mathbf z_i$. A shared bias-free MLP takes $[\mathbf z_s,\mathbf z_i]$ for each spin and predicts its Q-value. The decoder widths are $2d\to d\to d/2\to1$, with ReLU after each hidden layer and a linear output.
+
+   The public `SpinGlassQNetwork` accepts a PyG `Data` or `Batch` and returns a tensor of shape `[total_num_nodes, 1]` in input node order. In a batch, PyG offsets edge indices so messages stay within each graph, and the model uses `global_add_pool` to compute each graph's sum independently. To select local action `a` in graph `b`, index the output at `q_values[batch.ptr[b] + a, 0]`. See [Q_NETWORK.md](Q_NETWORK.md) for the public interface, tensor dimensions, hyperparameters, and runnable examples.
 
 ## Reference
-[1] C. Fan et al., Nat Commun 14, 725 (2023).
+
+[1] C. Fan et al., “Searching for spin glass ground states through deep reinforcement learning,” *Nature Communications* 14, 725 (2023).
