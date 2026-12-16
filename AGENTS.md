@@ -22,6 +22,8 @@
 - Avoid unnecessary abstractions and complicated architectures.
 - Document the dimensions and physical meanings of important tensors.
 - Use consistent mathematical notation throughout the implementation.
+- Use `numpy`-style docstring to functions and classes when asked to provide docstring, unless otherwise stated.
+- When asked to change existing code, make as minimal changes as possible.
 
 ## Scientific Correctness
 

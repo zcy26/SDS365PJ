@@ -78,16 +78,18 @@ class _SpinGlassEncoder(nn.Module):
 
 
 class _SpinGlassDecoder(nn.Module):
-    """Score each spin from its concatenated graph and node embeddings."""
+    """Score each spin from graph and node embeddings and optional global features."""
 
-    def __init__(self, embedding_dim: int) -> None:
+    def __init__(self, embedding_dim: int, global_features_dim: int = 0) -> None:
         super().__init__()
-        self.hidden1 = nn.Linear(2 * embedding_dim, embedding_dim, bias=False)  # W5
+        self.hidden1 = nn.Linear(
+            2 * embedding_dim + global_features_dim, embedding_dim, bias=False
+        )  # W5
         self.hidden2 = nn.Linear(embedding_dim, embedding_dim // 2, bias=False)  # W6
         self.output = nn.Linear(embedding_dim // 2, 1, bias=False)  # W7
 
     def forward(self, state_actions: Tensor) -> Tensor:
-        """Map [N, 2d] state-action embeddings to [N, 1] Q-values."""
+        """Map [N, 2d + g] state-action inputs to [N, 1] Q-values."""
         hidden = F.relu(self.hidden1(state_actions))
         hidden = F.relu(self.hidden2(hidden))
         return self.output(hidden)
@@ -103,28 +105,55 @@ class SpinGlassQNetwork(nn.Module):
     Each undirected bond is supplied in both directions with the same
     signed weight J_ij * sigma_i * sigma_j.
 
+    Global features [B, g] supply g = global_features_dim decoder inputs per
+    graph, such as episode progress t/T. B is 1 for a single Data object.
+    Each node uses its own graph's row. Omit global_features only when g is 0.
+
     The result has shape [N, 1], in the same order as the rows of x.
     For a Batch, local spin i in graph b has its score at batch.ptr[b] + i.
     Valid local indices satisfy 0 <= i < batch.ptr[b + 1] - batch.ptr[b].
     """
 
     def __init__(
-        self, node_feature_dim: int, embedding_dim: int, num_steps: int, eps_norm: float
+        self,
+        node_feature_dim: int,
+        embedding_dim: int,
+        num_steps: int,
+        eps_norm: float,
+        global_features_dim: int = 0,
     ) -> None:
         super().__init__()
+        if type(global_features_dim) is not int or global_features_dim < 0:
+            raise ValueError("global_features_dim must be a non-negative integer")
+        self.global_features_dim = global_features_dim
         self.encoder = _SpinGlassEncoder(node_feature_dim, embedding_dim, num_steps, eps_norm)
-        self.decoder = _SpinGlassDecoder(embedding_dim)
+        self.decoder = _SpinGlassDecoder(embedding_dim, global_features_dim)
 
-    def forward(self, graph: Data | Batch) -> Tensor:
+    def forward(self, graph: Data | Batch, global_features: Tensor | None = None) -> Tensor:
         if graph.edge_attr is None or graph.edge_attr.shape != (graph.edge_index.size(1), 1):
             raise ValueError("edge_attr must have shape [E, 1] matching edge_index")
         node_embeddings = self.encoder(graph)  # [N, d]
+        num_graphs = graph.num_graphs if isinstance(graph, Batch) else 1
+        global_shape = (num_graphs, self.global_features_dim)
+        if global_features is None:
+            if self.global_features_dim > 0:
+                raise ValueError("global_features is required when global_features_dim > 0")
+            global_features = node_embeddings.new_empty(global_shape)
+        elif global_features.shape != global_shape:
+            raise ValueError(f"global_features must have shape {global_shape}")
+        else:
+            global_features = global_features.to(node_embeddings)
+
         if isinstance(graph, Batch):
             graph_embeddings = global_add_pool(node_embeddings, graph.batch, size=graph.num_graphs)
-            state_embeddings = graph_embeddings[graph.batch]
+            state_embeddings = graph_embeddings[graph.batch]  # (N, d)
+            node_global_features = global_features[graph.batch]  # [N, g]
         else:
             graph_embedding = global_add_pool(node_embeddings, batch=None)  # [1, d]
             state_embeddings = graph_embedding.expand_as(node_embeddings)
+            node_global_features = global_features.expand(node_embeddings.size(0), -1)
 
-        state_actions = torch.cat((state_embeddings, node_embeddings), dim=-1)  # [N, 2d]
-        return self.decoder(state_actions)
+        state_actions = torch.cat(
+            (state_embeddings, node_embeddings, node_global_features), dim=-1
+        )  # [N, 2d + g]
+        return self.decoder(state_actions)  # (N, 1)

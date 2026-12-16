@@ -14,7 +14,7 @@ $$
 
 Local stability $\lambda_i$ is the first node feature. It determines the immediate energy change from flipping spin $i$, $\Delta H_i=2\lambda_i$. The network predicts a Q-value from the graph state. Its output is a learned score for the flip, and the forward pass does not flip a spin or calculate a reward.
 
-Call `build_graph_data(couplings, spins, undirected_edge_index, additional_node_features=...)` in [graph_features.py](graph_features.py). For a graph with $N$ spins and $M$ undirected bonds, supply:
+For a graph with $N$ spins and $M$ undirected bonds, supply these arguments to `build_graph_data`. [graph_features.py](src/graph_features.py)
 
 | Argument | Shape | Meaning |
 |---|---|---|
@@ -25,19 +25,25 @@ Call `build_graph_data(couplings, spins, undirected_edge_index, additional_node_
 
 The helper produces `x` with local stability followed by the extra columns. Omit the extras for $p=1$. For $p=2$, one option is to supply normalized flip counts as `(flip_counts / flip_budget).unsqueeze(1)`. The caller computes those values, and any positive feature width $p$ is supported.
 
-With $p=1$, the input omits the elapsed step and remaining flip budget. Flipping the same spin twice restores the graph features while consuming two steps. Finite-horizon Q-values can differ between those states, so include flip counts or remaining-budget features when the policy needs that distinction. For a fixed budget $T$, the sum of normalized counts is $t/T$. If budgets vary between episodes, also supply enough information to identify the remaining budget.
-
 The helper raises `ValueError` if accumulated local stability becomes nonfinite in the coupling dtype. Use a wider coupling dtype when the incident bond sum exceeds that dtype's range.
 
 The helper creates two directed edges for each undirected bond, in two blocks: the input directions followed by their reversals. Both directions have the same edge feature. Each column of `edge_index` is a source/destination pair, and column $k$ uses row $k$ of `edge_attr`. For the bond $0\!-\!1$, the helper takes `[[0], [1]]` and produces `[[0, 1], [1, 0]]`.
 
-### Mini example: one graph
+## Episode progress
+
+Pass the fraction of the flip budget used, $t/T$, as a global feature. Here $t=\sum_i C_i$ is the number of flips already used and $T$ is the episode's flip budget. The decoder uses the same value for every spin in the graph. The optional node feature $C_i/T$ records how many times that particular spin has been flipped.
+
+Set `global_features_dim=1` for $t/T$ alone and pass `global_features` with shape `[B, 1]`. Each row corresponds to one graph in batch order, and a single graph uses shape `[1, 1]`. In general the shape is `[B, global_features_dim]`. The default `global_features_dim=0` allows you to omit the tensor and adds no decoder input columns. With a positive dimension, an omitted tensor or an incorrect shape raises `ValueError`.
+
+For a fixed $T$, the fraction tracks how much of the episode budget remains even when a sequence of flips restores the spin configuration. If $T$ varies and the policy needs the exact remaining budget, supply $T$ or the remaining flip count as another global feature.
+
+### Mini example with one graph
 
 ```python
 import torch
 
-from graph_features import build_graph_data
-from q_network import SpinGlassQNetwork
+from src.graph_features import build_graph_data
+from src.q_network import SpinGlassQNetwork
 
 torch.manual_seed(42)
 
@@ -47,11 +53,14 @@ chain = build_graph_data(
     undirected_edge_index=torch.tensor([[0, 1], [1, 2]]),
 )
 # Bond features are -2 and +3, so x = [[-2], [1], [3]].
-model = SpinGlassQNetwork(node_feature_dim=1, embedding_dim=8, num_steps=2, eps_norm=1e-6)
+model = SpinGlassQNetwork(
+    node_feature_dim=1, embedding_dim=8, num_steps=2, eps_norm=1e-6, global_features_dim=1
+)
+t, T = 1, 3
 
 model.eval()
 with torch.no_grad():
-    q_values = model(chain)  # [3, 1]
+    q_values = model(chain, global_features=torch.tensor([[t / T]]))  # [3, 1]
 
 print(q_values)
 print(q_values[1, 0])  # Q-value for flipping local spin 1
@@ -61,18 +70,19 @@ print(q_values[1, 0])  # Q-value for flipping local spin 1
 
 `Batch.from_data_list([graph_0, graph_1, ...])` concatenates nodes and edges into one **disconnected** graph. PyG offsets each graph's edge indices by the number of nodes in preceding graphs. Consequently, message passing cannot cross from one example to another. Graphs may have different sizes, with no padding. Every graph in the batch uses the same feature width, column meanings, and compatible dtypes and devices.
 
-Let $B$ be the number of graphs, $N_*=\sum_b N_b$ the total node count, and $E_*=2\sum_b M_b$ the total directed edge count.
+Let $B$ be the number of graphs, $N_*=\sum_b N_b$ the total node count, $E_*=2\sum_b M_b$ the total directed edge count, and $g$ the configured global feature width.
 
 | Tensor | Single `Data` | `Batch` | Meaning |
 |---|---|---|---|
 | `x` | `[N, p]` | `[N_*, p]` | Floating-point node features |
 | `edge_index` | `[2, 2M]` | `[2, E_*]` | Directed source and destination indices, `torch.long` |
 | `edge_attr` | `[2M, 1]` | `[E_*, 1]` | One signed, floating-point weight per directed edge |
+| `global_features` | `[1, g]` | `[B, g]` | One row of decoder features per graph |
 | `batch.batch` | — | `[N_*]` | Graph ID of each node row |
 | `batch.ptr` | — | `[B+1]` | Start row of each graph, followed by the total row count |
-| `model(graph)` | `[N, 1]` | `[N_*, 1]` | One scalar Q-value for each input node, in input row order |
+| Q-values | `[N, 1]` | `[N_*, 1]` | One scalar Q-value for each input node, in input row order |
 
-Both feature tensors use the coupling dtype when made by the helper. Match these tensors to the model's floating-point dtype, and place the model and graph tensors on the same device. The model returns scores for all spins, including previously flipped spins. Its output has no extra stop-action row.
+The helper uses the coupling dtype for `x` and `edge_attr`. Match these tensors to the model's floating-point dtype, and place the model and graph tensors on the same device. The model converts `global_features` to the node embeddings' dtype and device. The model returns scores for all spins, including previously flipped spins. Its output has no extra stop-action row.
 
 The public model validates that `edge_attr` has shape `[E, 1]` with one row per directed edge in `edge_index`, including `[0, 1]` for an edgeless graph. Malformed shapes raise `ValueError`.
 
@@ -87,7 +97,7 @@ Here `batch.batch = [0, 0, 0, 1, 1]` and `batch.ptr = [0, 3, 5]`. The pair's loc
 
 Callers must use integer local actions satisfying $0\leq a_b<N_b$, where `N_b = batch.ptr[b + 1] - batch.ptr[b]`. Check these bounds before adding offsets. An out-of-range action can otherwise select a row belonging to another graph. For a single graph, the valid range is `0 <= a < graph.num_nodes`.
 
-### Mini example: two sizes, one forward pass
+### Mini example with two graph sizes
 
 Continue from the single graph example.
 
@@ -98,8 +108,11 @@ pair = build_graph_data(
     torch.tensor([0.75]), torch.tensor([1, 1]), torch.tensor([[0], [1]])
 )
 batch = Batch.from_data_list([chain, pair])
+elapsed_steps = torch.tensor([1, 0])
+flip_budgets = torch.tensor([3, 2])
+global_features = (elapsed_steps / flip_budgets).unsqueeze(1)  # [2, 1]
 with torch.no_grad():
-    q_values = model(batch)  # [5, 1]
+    q_values = model(batch, global_features=global_features)  # [5, 1]
 
 local_actions = torch.tensor([1, 1])
 action_rows = batch.ptr[:-1] + local_actions  # [1, 4]
@@ -129,34 +142,33 @@ $$
 \end{aligned}
 $$
 
-In [q_network.py](q_network.py), `_SpinGlassMessagePassing` uses PyG's `MessagePassing` with source-to-target flow and sum aggregation. Each directed edge multiplies the source embedding by its signed scalar. The separate neighbor and self projections each produce $d/2$ components. The residual projection takes the old embedding followed by the update, and the normalization acts independently on each node row. `_SpinGlassEncoder` reuses the same block, and therefore the same $W_2,W_3,W_4$, for every round.
+`_SpinGlassMessagePassing` uses PyG's `MessagePassing` with source-to-target flow and sum aggregation. Each directed edge multiplies the source embedding by its signed scalar. The separate neighbor and self projections each produce $d/2$ components. The residual projection takes the old embedding followed by the update, and the normalization acts independently on each node row. `_SpinGlassEncoder` reuses the same block, and therefore the same $W_2,W_3,W_4$, for every round. [q_network.py](src/q_network.py)
 
 ### 2. Pool within each graph and decode every action
 
-Let $\mathbf z_i=\mathbf h_i^{(K)}$ and let $b(i)$ be the graph containing node $i$. The state embedding is the sum of the final node embeddings in that graph:
+Let $\mathbf z_i=\mathbf h_i^{(K)}$, let $b(i)$ be the graph containing node $i$, and let $\mathbf f_b$ be the global feature vector for graph $b$. The decoder combines the pooled graph embedding, the node embedding, and the graph's global features.
 
 $$
 \mathbf z_{s,b}=\sum_{i:b(i)=b}\mathbf z_i,\qquad
-\mathbf u_i=[\mathbf z_{s,b(i)},\,\mathbf z_i],\qquad
+\mathbf u_i=[\mathbf z_{s,b(i)},\,\mathbf z_i,\,\mathbf f_{b(i)}],\qquad
 Q_\Theta(s_{b(i)},a_i)=W_7\operatorname{ReLU}\!\big(W_6\operatorname{ReLU}(W_5\mathbf u_i)\big).
 $$
 
-`global_add_pool(node_embeddings, batch.batch)` describes the batched sum used by the model. The model then gathers the correct state embedding for each node using `graph_embeddings[batch.batch]`. For the chain and pair, the first three nodes receive the chain's sum and the last two receive the pair's sum. A plain `Data` object uses one sum for all its nodes. `_SpinGlassDecoder` applies the same MLP to every state-action row. The output layer is linear, so it can return positive or negative scores.
+`global_add_pool(node_embeddings, batch.batch)` describes the batched sum used by the model. The model gathers each node's graph embedding and global features with `graph_embeddings[batch.batch]` and `global_features[batch.batch]`. For a plain `Data` object, it broadcasts both rows to all nodes. `_SpinGlassDecoder` applies the same MLP to every state-action row. The output layer is linear, so it can return positive or negative scores.
 
-| Representation | Batch shape | With a 3-node chain, a 2-node pair, $p=1$, and $d=8$ |
+| Representation | Batch shape | With a 3-node chain, a 2-node pair, $p=1$, $d=8$, and $g=1$ |
 |---|---|---|
 | Input features | `[N_*, p]` | `[5, 1]` |
 | Node embeddings and neighbor sums | `[N_*, d]` | `[5, 8]` |
 | Each neighbor or self projection | `[N_*, d/2]` | `[5, 4]` |
 | Residual concatenation | `[N_*, 2d]` | `[5, 16]` |
 | Pooled graph embeddings | `[B, d]` | `[2, 8]` |
-| Concatenated state-action embeddings | `[N_*, 2d]` | `[5, 16]` |
+| Global features per node | `[N_*, g]` | `[5, 1]` |
+| Concatenated decoder inputs | `[N_*, 2d + g]` | `[5, 17]` |
 | Decoder hidden layers | `[N_*, d]`, `[N_*, d/2]` | `[5, 8]`, `[5, 4]` |
 | Q-values | `[N_*, 1]` | `[5, 1]` |
 
 ### Model hyperparameters
-
-The constructor requires all four arguments. The example settings illustrate the interface.
 
 | Argument | Constraint | What it controls | Example |
 |---|---|---|---|
@@ -164,10 +176,11 @@ The constructor requires all four arguments. The example settings illustrate the
 | `embedding_dim` | Positive even integer $d$ | Node embedding and first decoder-layer width | `8` |
 | `num_steps` | Positive integer $K$ | Number of applications of the shared message-passing block | `2` |
 | `eps_norm` | Positive finite $\epsilon_{\rm norm}$ that remains positive and finite in the normalization dtype | Lower bound on each normalization denominator | `1e-6` |
+| `global_features_dim` | Nonnegative integer $g$, default `0` | Global feature width added to the decoder input | `1` for $t/T$ |
 
 Each message-passing round checks `eps_norm` in the dtype of the computed row norms. An epsilon that rounds to zero or infinity raises `ValueError` during the forward pass. This check follows model dtype conversion and autocast. Choose an epsilon appropriate for the execution dtype.
 
-The seven linear transformations are bias-free. Their total parameter count is $\frac{11}{2}d^2+dp+\frac{d}{2}$, giving 364 parameters for $d=8,p=1$. Increasing $K$ reuses these parameters. The flip budget is part of the caller's episode or feature preparation, outside the model constructor.
+The seven linear transformations are bias-free. Their total parameter count is $\frac{11}{2}d^2+d(p+g)+\frac{d}{2}$, giving 372 parameters for $d=8$, $p=1$, and $g=1$. Increasing $K$ reuses these parameters. The caller supplies $t/T$ at each forward pass.
 
 ## Running the examples and tests
 

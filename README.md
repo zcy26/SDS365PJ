@@ -25,9 +25,9 @@ The repository implements the Q-network and graph feature preparation. [The trai
 
 ### Neural Network Architecture
 
-1. **Graph embedding.** [graph_features.py](graph_features.py) builds a PyTorch Geometric (PyG) graph. A physical bond is represented by two directed edges carrying the same signed feature $e_{ij}=J_{ij}\sigma_i\sigma_j$. The first node feature is local stability $\lambda_i=\sum_{j\in\mathcal N(i)}e_{ij}$. Callers can append an arbitrary number of columns, for example normalized flip counts $C_i/T$. For $p$ node features, the input tensors are `x` of shape `[N, p]`, `edge_index` of shape `[2, 2M]`, and `edge_attr` of shape `[2M, 1]`.
+1. **Graph embedding.** The model uses a PyTorch Geometric (PyG) graph. A physical bond is represented by two directed edges carrying the same signed feature $e_{ij}=J_{ij}\sigma_i\sigma_j$. The first node feature is local stability $\lambda_i=\sum_{j\in\mathcal N(i)}e_{ij}$. Callers can append columns such as a spin's normalized flip count $C_i/T$. For $p$ node features, the input tensors are `x` of shape `[N, p]`, `edge_index` of shape `[2, 2M]`, and `edge_attr` of shape `[2M, 1]`. [Graph feature builder](src/graph_features.py)
 
-   [q_network.py](q_network.py) projects the node features to width $d$ with a bias-free linear layer and ReLU. In each of $K$ message-passing rounds, the encoder sums signed neighbor messages:
+   The encoder projects the node features to width $d$ with a bias-free linear layer and ReLU. In each of $K$ message-passing rounds, it sums signed neighbor messages.
 
    $$
    \mathbf m_i^{(k)}=\sum_{j\in\mathcal N(i)}e_{ij}\mathbf h_j^{(k-1)}.
@@ -35,9 +35,11 @@ The repository implements the Q-network and graph feature preparation. [The trai
 
    Separate linear projections map the neighbor sum and the previous node embedding to width $d/2$. The encoder concatenates the projections, applies ReLU, and concatenates the result with the previous embedding. A residual linear projection maps back to width $d$, followed by per-node $L^2$ normalization with an epsilon floor. All rounds reuse the same weights.
 
-2. **Output layers.** The network sums the final node embeddings within each graph, $\mathbf z_s=\sum_{i\in V}\mathbf z_i$. A shared bias-free MLP takes $[\mathbf z_s,\mathbf z_i]$ for each spin and predicts its Q-value. The decoder widths are $2d\to d\to d/2\to1$, with ReLU after each hidden layer and a linear output.
+2. **Output layers.** The network sums the final node embeddings within each graph, $\mathbf z_s=\sum_{i\in V}\mathbf z_i$. A shared bias-free MLP takes $[\mathbf z_s,\mathbf z_i,\mathbf f]$ for each spin and predicts its Q-value. The graph-level vector $\mathbf f$ carries episode progress $t/T$ and is shared across all spins in that graph. With $g$ global features, the decoder widths are $(2d+g)\to d\to d/2\to1$, with ReLU after each hidden layer and a linear output. [Q-network implementation](src/q_network.py)
 
-   The public `SpinGlassQNetwork` accepts a PyG `Data` or `Batch` and returns a tensor of shape `[total_num_nodes, 1]` in input node order. In a batch, PyG offsets edge indices so messages stay within each graph, and the model uses `global_add_pool` to compute each graph's sum independently. To select local action `a` in graph `b`, index the output at `q_values[batch.ptr[b] + a, 0]`. See [Q_NETWORK.md](Q_NETWORK.md) for the public interface, tensor dimensions, hyperparameters, and runnable examples.
+   Set `global_features_dim=1` to use $t/T$ and pass `global_features` with shape `[B, 1]`, one row per graph. For a single graph, use `torch.tensor([[t / T]])`. The default `global_features_dim=0` lets callers omit `global_features`, giving a decoder input width of $2d$. A positive global feature width requires the tensor.
+
+   `SpinGlassQNetwork` accepts a PyG `Data` or `Batch` and returns a tensor of shape `[total_num_nodes, 1]` in input node order. In a batch, PyG offsets edge indices so messages stay within each graph, and the model uses `global_add_pool` to compute each graph's sum independently. To select local action `a` in graph `b`, index the output at `q_values[batch.ptr[b] + a, 0]`. [Q-network usage and examples](Q_NETWORK.md)
 
 ## Reference
 
