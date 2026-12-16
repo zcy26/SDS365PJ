@@ -5,8 +5,8 @@ import unittest
 import torch
 from torch_geometric.data import Batch
 
-from graph_features import build_graph_data
-from q_network import SpinGlassQNetwork
+from src.graph_features import build_graph_data
+from src.q_network import SpinGlassQNetwork
 
 
 class GraphFeaturesTests(unittest.TestCase):

@@ -12,5 +12,6 @@ dependencies:
   - networkx
   - tqdm
   - pip:
-      - torch==2.15.0
+      - --extra-index-url https://download.pytorch.org/whl/cu132  # For Chengyan's GPU
+      - torch==2.15.0+cu132  # cu132 is for Chengyan's GPU
       - torch-geometric==2.8.1

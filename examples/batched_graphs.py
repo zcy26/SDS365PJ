@@ -10,8 +10,8 @@ from torch_geometric.data import Batch
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from graph_features import build_graph_data
-from q_network import SpinGlassQNetwork
+from src.graph_features import build_graph_data
+from src.q_network import SpinGlassQNetwork
 
 
 def main():
