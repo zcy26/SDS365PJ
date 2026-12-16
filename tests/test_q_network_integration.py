@@ -7,8 +7,8 @@ import torch
 from torch.nn import functional as F
 from torch_geometric.data import Batch
 
-from src.graph_features import build_graph_data
-from src.q_network import SpinGlassQNetwork
+from spinglass.graph_features import build_graph_data
+from spinglass.q_network import SpinGlassQNetwork
 
 
 def _graphs(p, spin_states=((1, -1, 1), (1, 1))):

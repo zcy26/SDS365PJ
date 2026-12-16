@@ -10,6 +10,7 @@ def build_graph_data(
     spins: Tensor,
     undirected_edge_index: Tensor,
     *,
+    higher_order_stability: int = 0,
     additional_node_features: Tensor | None = None,
 ) -> Data:
     """Convert raw spin glass tensors to a PyG graph in the original node order.
@@ -21,17 +22,21 @@ def build_graph_data(
     ``spins`` is a vector [N] of signed unit spins. All tensors share a
     device.
 
-    The first column of ``x`` [N, p] is local stability. Optional
-    real-valued ``additional_node_features`` [N, p-1] are appended in
-    the supplied column order and must be finite after conversion to
-    the coupling dtype. For example,
-    normalized flip counts can be passed as a single column. If omitted,
-    ``x`` has shape [N, 1]. ``edge_index`` [2, 2M] contains the original
-    directions followed by their reversals and uses torch.long.
+    The first column of ``x`` is local stability. If ``higher_order_stability``
+    is at least 2, subsequent columns contain the sum of incident bond energy
+    powers for orders 2 through ``higher_order_stability``. The bond energy is
+    -J_ij * sigma_i * sigma_j. Optional ``additional_node_features`` [N, F]
+    follow those columns and must be finite and real after conversion to the
+    coupling dtype. For example, normalized flip counts can be passed as a
+    single column. The shape of ``x`` is [N, max(1, higher_order_stability) + F],
+    with F = 0 when no extra features are supplied. ``edge_index`` [2, 2M]
+    contains the original directions followed by their reversals and uses torch.long.
     ``edge_attr`` [2M, 1] contains J_ij * sigma_i * sigma_j for each
     direction. Both floating-point outputs use the coupling dtype.
-    Accumulated local stability must remain finite in that dtype.
+    All accumulated stability features must remain finite in that dtype.
     """
+    if type(higher_order_stability) is not int:
+        raise ValueError("higher_order_stability must be an integer")
     if spins.ndim != 1 or spins.numel() == 0:
         raise ValueError("spins must be a nonempty vector of shape [N]")
     num_nodes = spins.numel()
@@ -45,7 +50,7 @@ def build_graph_data(
         raise ValueError("all input tensors must be on the same device")
     if additional_node_features is not None:
         if additional_node_features.ndim != 2 or additional_node_features.size(0) != num_nodes:
-            raise ValueError("additional_node_features must have shape [N, p-1]")
+            raise ValueError("additional_node_features must have shape [N, F]")
         if additional_node_features.device != couplings.device:
             raise ValueError("all input tensors must be on the same device")
         if additional_node_features.is_complex():
@@ -74,6 +79,16 @@ def build_graph_data(
         raise ValueError("accumulated local stability must be finite; use a wider coupling dtype")
 
     x = stability.unsqueeze(1)
+    if higher_order_stability >= 2:
+        orders = torch.arange(2, higher_order_stability + 1, device=couplings.device)
+        bond_powers = (-bond_features[:, None]).pow(orders)  # [M, higher_order_stability - 1]
+        moments = couplings.new_zeros((num_nodes, orders.numel())).index_add(
+            0, edge_index[1], bond_powers.repeat(2, 1)
+        )
+        if not torch.isfinite(moments).all():
+            raise ValueError("higher-order stability must be finite; use a wider coupling dtype")
+        x = torch.cat((x, moments), dim=1)
+
     if additional_node_features is not None:
         extra = additional_node_features.to(dtype=couplings.dtype)
         if not torch.isfinite(extra).all():

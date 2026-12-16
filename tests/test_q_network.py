@@ -5,7 +5,7 @@ import unittest
 import torch
 from torch_geometric.data import Batch, Data
 
-from src.q_network import SpinGlassQNetwork, _SpinGlassEncoder, _SpinGlassMessagePassing
+from spinglass.q_network import SpinGlassQNetwork, _SpinGlassEncoder, _SpinGlassMessagePassing
 
 
 def _chain(node_feature_dim: int) -> Data:

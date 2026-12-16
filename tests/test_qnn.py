@@ -7,10 +7,10 @@ if parent_dir not in sys.path:
     sys.path.insert(0, parent_dir)
 
 
-from graph_features import build_graph_data
+from spinglass.graph_features import build_graph_data
 from torch_geometric.data import Batch
 import torch
-from q_network import _
+from spinglass.q_network import _
 
 couplings = torch.tensor([1.0, -1.0, 0.0], dtype=torch.float32)
 spins = torch.tensor([1.0, -1.0, 1.0, 1.0], dtype=torch.float32)
