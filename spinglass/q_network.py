@@ -6,7 +6,7 @@ import torch
 from torch import Tensor, nn
 from torch.nn import functional as F
 from torch_geometric.data import Batch, Data
-from torch_geometric.nn import MessagePassing, global_add_pool
+from torch_geometric.nn import MessagePassing, global_mean_pool
 
 
 class _SpinGlassMessagePassing(MessagePassing):
@@ -169,11 +169,11 @@ class SpinGlassQNetwork(nn.Module):
             global_features = global_features.to(node_embeddings)
 
         if isinstance(graph, Batch):
-            graph_embeddings = global_add_pool(node_embeddings, graph.batch, size=graph.num_graphs)
+            graph_embeddings = global_mean_pool(node_embeddings, graph.batch, size=graph.num_graphs)
             state_embeddings = graph_embeddings[graph.batch]  # (N, d)
             node_global_features = global_features[graph.batch]  # [N, g]
         else:
-            graph_embedding = global_add_pool(node_embeddings, batch=None)  # [1, d]
+            graph_embedding = global_mean_pool(node_embeddings, batch=None)  # [1, d]
             state_embeddings = graph_embedding.expand_as(node_embeddings)
             node_global_features = global_features.expand(node_embeddings.size(0), -1)
 

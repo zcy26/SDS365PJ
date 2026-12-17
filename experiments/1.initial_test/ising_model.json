@@ -10,6 +10,7 @@
     "max_flip": 64,
     "random_init": true,
     "higher_order_stability": 2,
-    "use_history": true
+    "use_history": true,
+    "no_regret": true
   }
 }

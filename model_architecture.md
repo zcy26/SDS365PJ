@@ -38,7 +38,7 @@
 | Residual connection | Concatenation followed by linear transformation |
 | Embedding normalization | Row-wise $L^2$ after each message-passing layer |
 | Initial embedding normalization | None |
-| Global pooling | Summation |
+| Global pooling | Mean |
 | GNN parameter sharing | Shared across all $K$ layers with `tie_weights=True` (default), independent with `tie_weights=False` |
 | Linear transformation biases | None |
 
@@ -200,10 +200,10 @@ All concatenations are along the feature dimension. The adjacency operation is r
 
 ## 6. Global state embedding and decoder input
 
-Use sum pooling:
+Average the node embeddings within each graph.
 
 $$
-\mathbf z_s=\sum_{i=1}^N\mathbf z_i=Z^\top\mathbf 1_N\in\mathbb R^d.
+\mathbf z_s=\frac{1}{N}\sum_{i=1}^N\mathbf z_i=\frac{1}{N}Z^\top\mathbf 1_N\in\mathbb R^d.
 $$
 
 Append the graph's global feature vector to the pooled and vertex embeddings for every spin.

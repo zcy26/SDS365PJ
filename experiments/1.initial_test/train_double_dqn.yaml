@@ -17,6 +17,7 @@ max_flip: 64
 use_history: true
 higher_order_stability: 2
 random_init: true
+no_regret: true
 gamma: 1.0
 epsilon_init: 0.25  # greedy exploration parameter
 epsilon_final: 0.1
@@ -28,7 +29,7 @@ num_data_per_period: 200
 buffer_size: 5000
 minibatch_size: 64
 num_steps_per_period: 50
-periods_to_flush_target: 1
+periods_to_flush_target: 5
 num_total_periods: 80
 
 # system
@@ -38,6 +39,6 @@ validation_lattice_num: 3
 validate_every_step: 25
 
 optimizer_kwargs:
-  lr: 0.001
+  lr: 0.0003
 global_seed: 42
 device: cpu

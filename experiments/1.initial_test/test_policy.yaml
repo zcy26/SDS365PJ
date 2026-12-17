@@ -16,6 +16,7 @@ episode_kwargs:
   random_init: null
   higher_order_stability: null
   use_history: null
+  no_regret: null
   random_seed: null  # Seeds initial spins. Defaults to lattice_seed when absent from JSON.
 
 output: energy_history.png

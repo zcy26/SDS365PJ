@@ -194,10 +194,10 @@ class SpinGlassQNetworkTests(unittest.TestCase):
             model.decoder.hidden2.weight.copy_(torch.tensor([[1.0, -4.0]]))
             model.decoder.output.weight.copy_(torch.tensor([[-2.0]]))
 
-        # The normalized nodes are (1, 0), (0, 1), (0, 1), summing to (1, 2).
-        # The first hidden layer gives (2.5, 0), (1.5, 0.5), (1.5, 0.5).
-        # The second yields 2.5, 0, 0. The linear output preserves the negative score.
-        expected = torch.tensor([-5.0, 0.0, 0.0])
+        # The normalized nodes are (1, 0), (0, 1), (0, 1), averaging to (1/3, 2/3).
+        # The first hidden layer gives (1.5, 0), (0.5, 5/6), (0.5, 5/6).
+        # The second yields 1.5, 0, 0. The linear output preserves the negative score.
+        expected = torch.tensor([-3.0, 0.0, 0.0])
         torch.testing.assert_close(model(_chain(1)), expected)
 
     def test_parameter_count_matches_specification(self):

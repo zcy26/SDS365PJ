@@ -7,6 +7,7 @@ from collections.abc import Callable, Mapping, Sequence
 from copy import copy, deepcopy
 from dataclasses import dataclass, field
 from inspect import signature
+from math import isfinite
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -42,13 +43,21 @@ class TrainingResult:
     model: SpinGlassQNetwork
     losses: list[float]
     validation_losses: list[float] = field(default_factory=list)
+    validation_energy_gains: list[float] = field(default_factory=list)
 
 
 def _batch_states(states: Sequence[GraphState]) -> tuple[Batch, Tensor | None]:
     """Collate graph states while preserving their device and dtype."""
     graphs, global_features = zip(*states)
     features = torch.stack(global_features)
-    return Batch.from_data_list(graphs), features if features.size(1) else None
+    batch = Batch.from_data_list(graphs, exclude_keys=["allowed_flips"])
+    masks = [graph.get("allowed_flips") for graph in graphs]
+    if any(mask is not None for mask in masks):
+        batch.allowed_flips = torch.cat([
+            mask if mask is not None else graph.x.new_ones(graph.num_nodes, dtype=torch.bool)
+            for graph, mask in zip(graphs, masks)
+        ])
+    return batch, features if features.size(1) else None
 
 
 def _to_model_device(
@@ -62,6 +71,11 @@ def _to_model_device(
     return graph.to(parameter.device), features
 
 
+def _mask_flip_scores(graph: Data | Batch, scores: Tensor) -> Tensor:
+    allowed_flips = graph.get("allowed_flips")
+    return scores if allowed_flips is None else scores.masked_fill(~allowed_flips, -torch.inf)
+
+
 @torch.no_grad()
 def select_action(
     *,
@@ -69,17 +83,21 @@ def select_action(
     state: GraphState,
     epsilon: float = 0.0,
 ) -> int | None:
-    """Pick a spin or return None for STOP. Epsilon >= 1 always samples a flip."""
+    """Pick an allowed spin or return None for STOP. Epsilon >= 1 skips scoring."""
     if not epsilon >= 0:
         raise ValueError("epsilon must be nonnegative")
-    if epsilon >= 1 or (epsilon > 0 and random.random() < epsilon):
-        return random.randrange(state[0].num_nodes)
-
     graph, features = state
+    if epsilon >= 1 or (epsilon > 0 and random.random() < epsilon):
+        allowed_flips = graph.get("allowed_flips")
+        if allowed_flips is None:
+            return random.randrange(graph.num_nodes)
+        choices = allowed_flips.nonzero(as_tuple=True)[0]
+        return choices[random.randrange(choices.numel())].item() if choices.numel() else None
+
     features = features.unsqueeze(0) if features.numel() else None
     # PyG moves Data tensors in place, so keep replay's graph object separate.
     graph, features = _to_model_device(copy(graph), features, network=network)
-    best_value, best_spin = network(graph, features).max(dim=0)
+    best_value, best_spin = _mask_flip_scores(graph, network(graph, features)).max(dim=0)
     if best_value.item() < 0:
         return None
     return int(best_spin.item())
@@ -144,7 +162,8 @@ def _double_dqn_targets(
 
     rows, states = zip(*continuing)  # both len = num_continuing
     next_batch, next_features = _to_model_device(*_batch_states(states), network=online)
-    best_scores, best_rows = _best_flip_rows(online(next_batch, next_features), next_batch)  # (num_continuing,), best_rows are idnex in (N_concat,)
+    scores = _mask_flip_scores(next_batch, online(next_batch, next_features))
+    best_scores, best_rows = _best_flip_rows(scores, next_batch)
     choose_flip = best_scores >= 0  # (num_continuing,) bool
     if choose_flip.any():
         next_values = target(next_batch, next_features)  # (N_concat,)
@@ -267,6 +286,7 @@ def roll_out(
     random_init: bool,
     higher_order_stability: int,
     use_history: bool,
+    no_regret: bool = False,
 ) -> list[Transition]:
     """Collect num_data flips across fresh episodes using a fixed epsilon."""
     if type(num_data) is not int or num_data < 0:
@@ -281,7 +301,8 @@ def roll_out(
     lattice_options = dict(lattice_kwargs, device=next(network.parameters()).device)
     transitions: list[Transition] = []
     snapshot_kwargs = dict(
-        higher_order_stability=higher_order_stability, use_history=use_history, max_flip=max_flip
+        higher_order_stability=higher_order_stability, use_history=use_history,
+        max_flip=max_flip, no_regret=no_regret,
     )
     with tqdm(total=num_data, desc="Collecting rollout flips", unit="flip", leave=False) as progress:
         while len(transitions) < num_data:
@@ -289,7 +310,8 @@ def roll_out(
             lattice.reset(random_init=random_init)
             state = lattice.snapshot_to_data(**snapshot_kwargs)
 
-            num_steps = min(max_flip, num_data - len(transitions))
+            flip_limit = min(max_flip, lattice.num_spins) if no_regret else max_flip
+            num_steps = min(flip_limit, num_data - len(transitions))
             for num_flips in range(1, num_steps + 1):
                 action = select_action(network=network, state=state, epsilon=epsilon)
                 if action is None:
@@ -299,7 +321,7 @@ def roll_out(
                 next_state = lattice.snapshot_to_data(**snapshot_kwargs)
                 transitions.append(
                     Transition(
-                        _cpu_state(state), action, reward, _cpu_state(next_state), done=num_flips == max_flip
+                        _cpu_state(state), action, reward, _cpu_state(next_state), done=num_flips == flip_limit
                     )
                 )
                 progress.update(1)
@@ -319,6 +341,7 @@ def evaluate(
     use_history: bool = False,
     random_seed: int | None = None,
     store_on_cpu: bool = True,
+    no_regret: bool = False,
 ) -> list[Transition]:
     """Return the flips from a greedy episode, optionally seeding the initial spins.
 
@@ -329,15 +352,17 @@ def evaluate(
 
     transitions: list[Transition] = []
     snapshot_kwargs = dict(
-        higher_order_stability=higher_order_stability, use_history=use_history, max_flip=max_flip
+        higher_order_stability=higher_order_stability, use_history=use_history,
+        max_flip=max_flip, no_regret=no_regret,
     )
+    flip_limit = min(max_flip, lattice.num_spins) if no_regret else max_flip
     was_training = network.training
     network.eval()
     try:
         lattice.reset(random_init=random_init, random_seed=random_seed)
         state = lattice.snapshot_to_data(**snapshot_kwargs)
         for num_flips in tqdm(
-            range(1, max_flip + 1), desc="Greedy evaluation", unit="flip", leave=False,
+            range(1, flip_limit + 1), desc="Greedy evaluation", unit="flip", leave=False,
         ):
             action = select_action(network=network, state=state, epsilon=0.0)
             if action is None:
@@ -351,7 +376,7 @@ def evaluate(
                     action,
                     reward,
                     _cpu_state(next_state) if store_on_cpu else next_state,
-                    done=num_flips == max_flip,
+                    done=num_flips == flip_limit,
                 )
             )
             state = next_state
@@ -378,11 +403,13 @@ def train_double_dqn(
     train_dir: str | Path,
     epsilon_anneal_periods: int | None = None,
     save_every_period: int = 1,
+    best_saved_by: str = "energy",
     validation_lattice_num: int = 0,
     validate_every_step: int = 0,
     use_history: bool = False,
     higher_order_stability: int = 0,
     random_init: bool = False,
+    no_regret: bool = False,
     gamma: float = 1.0,
     optimizer_kwargs: Mapping[str, Any] | None = None,
     global_seed: int | None = None,
@@ -434,7 +461,10 @@ def train_double_dqn(
     save_every_period : int, default=1
         Number of periods between intermediate checkpoint saves. Set to zero
         to save only at the end of training. Both final checkpoints store model
-        weights on CPU and record the loss for those weights when available.
+        weights on CPU and record validation metrics when available.
+    best_saved_by : {"energy", "loss"}, default="energy"
+        Select the best checkpoint by highest mean validation energy gain or
+        lowest validation TD loss, respectively.
     validation_lattice_num : int, default=0
         Number of lattices sampled before warm-up for the fixed validation pool.
     validate_every_step : int, default=0
@@ -449,6 +479,8 @@ def train_double_dqn(
     random_init : bool, default=False
         Start each episode with randomly initialized spins. The default starts
         with all spins up.
+    no_regret : bool, default=False
+        Allow each spin to be flipped at most once per episode when enabled.
     gamma : float, default=1.0
         Discount factor for Double DQN targets, in the interval [0, 1].
     optimizer_kwargs : mapping or None, default=None
@@ -462,8 +494,8 @@ def train_double_dqn(
     Returns
     -------
     TrainingResult
-        The trained online network, training TD losses, and validation losses
-        in the order they were recorded.
+        The trained online network, training TD losses, validation TD losses,
+        and mean validation energy gains in the order they were recorded.
 
     Notes
     -----
@@ -473,10 +505,11 @@ def train_double_dqn(
 
     Before warm-up, the trainer writes the lattice and episode settings to
     ``ising_model.json``. It records ``train/loss`` in TensorBoard after each
-    optimizer step. Validation runs one greedy episode per lattice and scores
-    every collected flip. It records an infinite loss if the pool produces no
-    flips. The best checkpoint uses the current model until a finite validation
-    loss is available or when validation is disabled.
+    optimizer step. Validation starts greedy episodes on fixed lattices and
+    initial spins. It logs mean energy gain from the start to the end of each
+    episode and TD loss, using infinite TD loss if the pool produces no flips.
+    The best checkpoint uses the metric selected by ``best_saved_by`` and
+    uses the current model until a finite value is available.
     """
     if global_seed is not None:
         np.random.seed(global_seed)
@@ -508,6 +541,8 @@ def train_double_dqn(
         raise ValueError("gamma must be in [0, 1]")
     if not isinstance(save_every_period, int) or save_every_period < 0:
         raise ValueError("save_every_period must be a nonnegative integer")
+    if best_saved_by not in ("energy", "loss"):
+        raise ValueError("best_saved_by must be 'energy' or 'loss'")
     if validate_every_step and not validation_lattice_num:
         raise ValueError("validation_lattice_num must be positive for validation")
     if num_total_periods and num_steps_per_period:
@@ -535,7 +570,7 @@ def train_double_dqn(
     lattice_options.pop("seed", None)
     episode_kwargs = dict(
         max_flip=max_flip, random_init=random_init, higher_order_stability=higher_order_stability,
-        use_history=use_history,
+        use_history=use_history, no_regret=no_regret,
     )
 
     train_dir = Path(train_dir)
@@ -565,15 +600,18 @@ def train_double_dqn(
     replay: deque[Transition] = deque(maxlen=buffer_size)
     losses: list[float] = []
     validation_losses: list[float] = []
+    validation_energy_gains: list[float] = []
     val_loss = None
-    best_loss = float("inf")
+    val_gain = None
+    best_score = -float("inf")
     best_checkpoint = None
 
-    def make_checkpoint(period: int, val_loss: float | None) -> dict[str, Any]:
+    def make_checkpoint(period: int, val_loss: float | None, val_gain: float | None) -> dict[str, Any]:
         return {
             "period": period,
             "step": len(losses),
             "validation_loss": val_loss,
+            "validation_energy_gain": val_gain,
             "model_kwargs": model_options,
             "model_state_dict": {
                 name: tensor.to("cpu", copy=True) for name, tensor in online.state_dict().items()
@@ -609,37 +647,44 @@ def train_double_dqn(
                 writer.add_scalar("train/loss", loss, len(losses))
                 # validation
                 val_loss = None
+                val_gain = None
                 if validate_every_step and step % validate_every_step == 0:
                     online.eval()
                     validation_data = [
                         transition
-                        for lattice in validation_pool
-                        for transition in evaluate(lattice=lattice, network=online, **episode_kwargs)
+                        for seed, lattice in enumerate(validation_pool)
+                        for transition in evaluate(
+                            lattice=lattice, network=online, random_seed=seed, **episode_kwargs,
+                        )
                     ]
+                    val_gain = sum(transition.reward for transition in validation_data) / len(validation_pool)
                     val_loss = validation_loss(
                         online=online, target=target, transitions=validation_data,
                         minibatch_size=minibatch_size, gamma=gamma,
                     )
                     validation_losses.append(val_loss)
+                    validation_energy_gains.append(val_gain)
                     writer.add_scalar("validation/loss", val_loss, len(losses))
+                    writer.add_scalar("validation/mean_final_energy_gain", val_gain, len(losses))
                     # maintain best checkpoint
-                    if val_loss < best_loss:
-                        best_loss = val_loss
-                        best_checkpoint = make_checkpoint(period, val_loss)
+                    score = val_gain if best_saved_by == "energy" else -val_loss
+                    if isfinite(score) and score > best_score:
+                        best_score = score
+                        best_checkpoint = make_checkpoint(period, val_loss, val_gain)
                     online.train()
             # flush target
             if period % periods_to_flush_target == 0:
                 target.load_state_dict(online.state_dict())
             # save checkpoint
             if save_every_period and period % save_every_period == 0:
-                latest_checkpoint = make_checkpoint(period, val_loss)
+                latest_checkpoint = make_checkpoint(period, val_loss, val_gain)
                 _save_checkpoint(train_dir / "latest_checkpoint.ckpt", latest_checkpoint)
                 if validate_every_step:
                     _save_checkpoint(train_dir / "best_checkpoint.ckpt", best_checkpoint or latest_checkpoint)
 
         # save final
-        latest_checkpoint = make_checkpoint(num_total_periods, val_loss)
+        latest_checkpoint = make_checkpoint(num_total_periods, val_loss, val_gain)
         _save_checkpoint(train_dir / "latest_checkpoint.ckpt", latest_checkpoint)
         _save_checkpoint(train_dir / "best_checkpoint.ckpt", best_checkpoint or latest_checkpoint)
 
-    return TrainingResult(online, losses, validation_losses)
+    return TrainingResult(online, losses, validation_losses, validation_energy_gains)

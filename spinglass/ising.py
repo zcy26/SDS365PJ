@@ -103,6 +103,7 @@ class IsingBase(ABC):
         higher_order_stability: int = 0,
         use_history: bool = False,
         max_flip: int | None = None,
+        no_regret: bool = False,
     ) -> tuple[Data, torch.Tensor]:
         """Build a PyG snapshot with local stability as the first node feature.
 
@@ -115,6 +116,8 @@ class IsingBase(ABC):
             the normalized total flip count as a global feature.
         max_flip : int or None
             Positive flip budget, required when use_history is True.
+        no_regret : bool
+            Include an action mask of shape [N] marking spins with zero flips.
 
         Returns
         -------
@@ -139,6 +142,8 @@ class IsingBase(ABC):
             higher_order_stability=higher_order_stability,
             additional_node_features=normalized_flips,
         )
+        if no_regret:
+            graph_data.allowed_flips = self._flip_counts == 0
         return graph_data, global_features
 
 

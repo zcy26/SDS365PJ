@@ -1,6 +1,6 @@
 # Spin-glass Q-network
 
-`SpinGlassQNetwork` scores every possible single-spin flip in an Edwards–Anderson spin-glass state. Pass it one PyTorch Geometric (PyG) `Data` object or a `Batch` of states, and it returns **one differentiable scalar per input node**, in the same order as the node features. The network combines a message-passing encoder, a sum of node embeddings within each graph, and a shared MLP decoder. The mathematical specification is in [model_architecture.md](model_architecture.md).
+`SpinGlassQNetwork` scores every possible single-spin flip in an Edwards–Anderson spin-glass state. Pass it one PyTorch Geometric (PyG) `Data` object or a `Batch` of states, and it returns **one differentiable scalar per input node**, in the same order as the node features. The network combines a message-passing encoder, an average of node embeddings within each graph, and a shared MLP decoder. The mathematical specification is in [model_architecture.md](model_architecture.md).
 
 ## From a spin state to a PyG graph
 
@@ -146,15 +146,15 @@ $$
 
 ### 2. Pool within each graph and decode every action
 
-Let $\mathbf z_i=\mathbf h_i^{(K)}$, let $b(i)$ be the graph containing node $i$, and let $\mathbf f_b$ be the global feature vector for graph $b$. The decoder combines the pooled graph embedding, the node embedding, and the graph's global features.
+Let $\mathbf z_i=\mathbf h_i^{(K)}$, let $b(i)$ be the graph containing node $i$, and let $\mathbf f_b$ be the global feature vector for graph $b$. The decoder combines the pooled graph embedding, the node embedding, and the graph's global features. Graph $b$ contains $N_b$ nodes.
 
 $$
-\mathbf z_{s,b}=\sum_{i:b(i)=b}\mathbf z_i,\qquad
+\mathbf z_{s,b}=\frac{1}{N_b}\sum_{i:b(i)=b}\mathbf z_i,\qquad
 \mathbf u_i=[\mathbf z_{s,b(i)},\,\mathbf z_i,\,\mathbf f_{b(i)}],\qquad
 Q_\Theta(s_{b(i)},a_i)=W_7\operatorname{ReLU}\!\big(W_6\operatorname{ReLU}(W_5\mathbf u_i)\big).
 $$
 
-`global_add_pool(node_embeddings, batch.batch)` describes the batched sum used by the model. The model gathers each node's graph embedding and global features with `graph_embeddings[batch.batch]` and `global_features[batch.batch]`. For a plain `Data` object, it broadcasts both rows to all nodes. `_SpinGlassDecoder` applies the same MLP to every state-action row. The output layer is linear, so it can return positive or negative scores.
+`global_mean_pool(node_embeddings, batch.batch)` computes the node average within each graph. The model gathers each node's graph embedding and global features with `graph_embeddings[batch.batch]` and `global_features[batch.batch]`. For a plain `Data` object, it broadcasts both rows to all nodes. `_SpinGlassDecoder` applies the same MLP to every state-action row. The output layer is linear, so it can return positive or negative scores.
 
 | Representation | Batch shape | With a 3-node chain, a 2-node pair, $p=1$, $d=8$, and $g=1$ |
 |---|---|---|
