@@ -109,7 +109,7 @@ class SpinGlassQNetwork(nn.Module):
     graph, such as episode progress t/T. B is 1 for a single Data object.
     Each node uses its own graph's row. Omit global_features only when g is 0.
 
-    The result has shape [N, 1], in the same order as the rows of x.
+    The result has shape [N], in the same order as the rows of x.
     For a Batch, local spin i in graph b has its score at batch.ptr[b] + i.
     Valid local indices satisfy 0 <= i < batch.ptr[b + 1] - batch.ptr[b].
     """
@@ -156,4 +156,4 @@ class SpinGlassQNetwork(nn.Module):
         state_actions = torch.cat(
             (state_embeddings, node_embeddings, node_global_features), dim=-1
         )  # [N, 2d + g]
-        return self.decoder(state_actions)  # (N, 1)
+        return self.decoder(state_actions).squeeze(-1)  # [N]

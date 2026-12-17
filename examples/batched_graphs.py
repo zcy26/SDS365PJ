@@ -10,8 +10,8 @@ from torch_geometric.data import Batch
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.graph_features import build_graph_data
-from src.q_network import SpinGlassQNetwork
+from spinglass.graph_features import build_graph_data
+from spinglass.q_network import SpinGlassQNetwork
 
 
 def main():
@@ -34,11 +34,11 @@ def main():
     # Local spin 1 in each graph maps to a different row: 1 and 4.
     local_actions = torch.tensor([1, 1])
     action_rows = batch.ptr[:-1] + local_actions
-    selected_q_values = q_values[action_rows, 0]
+    selected_q_values = q_values[action_rows]
 
     # Group rows by graph membership. Starting at -inf handles negative scores.
     graph_maxima = q_values.new_full((batch.num_graphs,), -torch.inf)
-    graph_maxima.scatter_reduce_(0, batch.batch, q_values[:, 0], reduce="amax")
+    graph_maxima.scatter_reduce_(0, batch.batch, q_values, reduce="amax")
 
     print(f"Node features, shape {list(batch.x.shape)}:\n{batch.x}")
     print(f"Directed edge index after PyG offsets, shape {list(batch.edge_index.shape)}:\n{batch.edge_index}")

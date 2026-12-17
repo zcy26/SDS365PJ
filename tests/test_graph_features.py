@@ -76,7 +76,7 @@ class GraphFeaturesTests(unittest.TestCase):
                 with torch.no_grad():
                     scores = model(Batch.from_data_list([graph, isolated]))
                     separate_scores = torch.cat((model(graph), model(isolated)))
-                self.assertEqual(scores.shape, (5, 1))
+                self.assertEqual(scores.shape, (5,))
                 self.assertTrue(torch.isfinite(scores).all())
                 torch.testing.assert_close(scores, separate_scores)
 

@@ -11,8 +11,8 @@ from torch_geometric.data import Batch
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.graph_features import build_graph_data
-from src.q_network import SpinGlassQNetwork
+from spinglass.graph_features import build_graph_data
+from spinglass.q_network import SpinGlassQNetwork
 
 
 def main():
@@ -48,12 +48,12 @@ def main():
     optimizer.zero_grad()
     current_q_values = online_network(current_states)
     action_rows = current_states.ptr[:-1] + local_actions
-    selected_q_values = current_q_values[action_rows, 0]
+    selected_q_values = current_q_values[action_rows]
 
     with torch.no_grad():
         target_q_values = target_network(next_states)
         next_graph_maxima = target_q_values.new_full((next_states.num_graphs,), -torch.inf)
-        next_graph_maxima.scatter_reduce_(0, next_states.batch, target_q_values[:, 0], reduce="amax")
+        next_graph_maxima.scatter_reduce_(0, next_states.batch, target_q_values, reduce="amax")
         # Terminal transitions use the immediate reward alone.
         td_targets = rewards + discount * next_graph_maxima.masked_fill(terminal, 0.0)
 
@@ -65,7 +65,7 @@ def main():
     optimizer.step()
 
     with torch.no_grad():
-        updated_q_values = online_network(current_states)[action_rows, 0]
+        updated_q_values = online_network(current_states)[action_rows]
         target_before_sync = target_network(next_states)
         # Copy weights explicitly after the online update. The modules remain independent.
         target_network.load_state_dict(online_network.state_dict())

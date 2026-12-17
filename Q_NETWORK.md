@@ -14,7 +14,7 @@ $$
 
 Local stability $\lambda_i$ is the first node feature. It determines the immediate energy change from flipping spin $i$, $\Delta H_i=2\lambda_i$. The network predicts a Q-value from the graph state. Its output is a learned score for the flip, and the forward pass does not flip a spin or calculate a reward.
 
-For a graph with $N$ spins and $M$ undirected bonds, supply these arguments to `build_graph_data`. [graph_features.py](src/graph_features.py)
+For a graph with $N$ spins and $M$ undirected bonds, supply these arguments to `build_graph_data`. [graph_features.py](spinglass/graph_features.py)
 
 | Argument | Shape | Meaning |
 |---|---|---|
@@ -42,8 +42,8 @@ For a fixed $T$, the fraction tracks how much of the episode budget remains even
 ```python
 import torch
 
-from src.graph_features import build_graph_data
-from src.q_network import SpinGlassQNetwork
+from spinglass.graph_features import build_graph_data
+from spinglass.q_network import SpinGlassQNetwork
 
 torch.manual_seed(42)
 
@@ -60,10 +60,10 @@ t, T = 1, 3
 
 model.eval()
 with torch.no_grad():
-    q_values = model(chain, global_features=torch.tensor([[t / T]]))  # [3, 1]
+    q_values = model(chain, global_features=torch.tensor([[t / T]]))  # [3]
 
 print(q_values)
-print(q_values[1, 0])  # Q-value for flipping local spin 1
+print(q_values[1])  # Q-value for flipping local spin 1
 ```
 
 ## Batching and Q-value indexing
@@ -80,7 +80,7 @@ Let $B$ be the number of graphs, $N_*=\sum_b N_b$ the total node count, $E_*=2\s
 | `global_features` | `[1, g]` | `[B, g]` | One row of decoder features per graph |
 | `batch.batch` | — | `[N_*]` | Graph ID of each node row |
 | `batch.ptr` | — | `[B+1]` | Start row of each graph, followed by the total row count |
-| Q-values | `[N, 1]` | `[N_*, 1]` | One scalar Q-value for each input node, in input row order |
+| Q-values | `[N]` | `[N_*]` | One scalar Q-value for each input node, in input row order |
 
 The helper uses the coupling dtype for `x` and `edge_attr`. Match these tensors to the model's floating-point dtype, and place the model and graph tensors on the same device. The model converts `global_features` to the node embeddings' dtype and device. The model returns scores for all spins, including previously flipped spins. Its output has no extra stop-action row.
 
@@ -93,7 +93,7 @@ For a three-node chain followed by a two-node pair:
 | 0 (chain) | 0, 1, 2 | 0, 1, 2 |
 | 1 (pair) | 0, 1 | 3, 4 |
 
-Here `batch.batch = [0, 0, 0, 1, 1]` and `batch.ptr = [0, 3, 5]`. The pair's local directed edges $0\to1$ and $1\to0$ become $3\to4$ and $4\to3$. For local action $a_b$ in graph $b$, read `q_values[batch.ptr[b] + a_b, 0]`.
+Here `batch.batch = [0, 0, 0, 1, 1]` and `batch.ptr = [0, 3, 5]`. The pair's local directed edges $0\to1$ and $1\to0$ become $3\to4$ and $4\to3$. For local action $a_b$ in graph $b$, read `q_values[batch.ptr[b] + a_b]`.
 
 Callers must use integer local actions satisfying $0\leq a_b<N_b$, where `N_b = batch.ptr[b + 1] - batch.ptr[b]`. Check these bounds before adding offsets. An out-of-range action can otherwise select a row belonging to another graph. For a single graph, the valid range is `0 <= a < graph.num_nodes`.
 
@@ -112,14 +112,14 @@ elapsed_steps = torch.tensor([1, 0])
 flip_budgets = torch.tensor([3, 2])
 global_features = (elapsed_steps / flip_budgets).unsqueeze(1)  # [2, 1]
 with torch.no_grad():
-    q_values = model(batch, global_features=global_features)  # [5, 1]
+    q_values = model(batch, global_features=global_features)  # [5]
 
 local_actions = torch.tensor([1, 1])
 action_rows = batch.ptr[:-1] + local_actions  # [1, 4]
-selected_q = q_values[action_rows, 0]         # [2], one score per graph
+selected_q = q_values[action_rows]            # [2], one score per graph
 
 max_q = q_values.new_full((batch.num_graphs,), -torch.inf)
-max_q.scatter_reduce_(0, batch.batch, q_values[:, 0], reduce="amax")
+max_q.scatter_reduce_(0, batch.batch, q_values, reduce="amax")
 print(selected_q, max_q)
 ```
 
@@ -142,7 +142,7 @@ $$
 \end{aligned}
 $$
 
-`_SpinGlassMessagePassing` uses PyG's `MessagePassing` with source-to-target flow and sum aggregation. Each directed edge multiplies the source embedding by its signed scalar. The separate neighbor and self projections each produce $d/2$ components. The residual projection takes the old embedding followed by the update, and the normalization acts independently on each node row. `_SpinGlassEncoder` reuses the same block, and therefore the same $W_2,W_3,W_4$, for every round. [q_network.py](src/q_network.py)
+`_SpinGlassMessagePassing` uses PyG's `MessagePassing` with source-to-target flow and sum aggregation. Each directed edge multiplies the source embedding by its signed scalar. The separate neighbor and self projections each produce $d/2$ components. The residual projection takes the old embedding followed by the update, and the normalization acts independently on each node row. `_SpinGlassEncoder` reuses the same block, and therefore the same $W_2,W_3,W_4$, for every round. [q_network.py](spinglass/q_network.py)
 
 ### 2. Pool within each graph and decode every action
 
@@ -166,7 +166,7 @@ $$
 | Global features per node | `[N_*, g]` | `[5, 1]` |
 | Concatenated decoder inputs | `[N_*, 2d + g]` | `[5, 17]` |
 | Decoder hidden layers | `[N_*, d]`, `[N_*, d/2]` | `[5, 8]`, `[5, 4]` |
-| Q-values | `[N_*, 1]` | `[5, 1]` |
+| Q-values | `[N_*]` | `[5]` |
 
 ### Model hyperparameters
 

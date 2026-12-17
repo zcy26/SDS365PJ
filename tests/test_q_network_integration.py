@@ -41,17 +41,17 @@ class QNetworkIntegrationTests(unittest.TestCase):
                 scores = model(batch)
 
                 self.assertEqual(batch.x.shape, (5, p))
-                self.assertEqual(scores.shape, (5, 1))
+                self.assertEqual(scores.shape, (5,))
                 self.assertTrue(torch.isfinite(scores).all())
                 expected_actions = torch.stack([
-                    single[action, 0] for single, action in zip(singles, actions)
+                    single[action] for single, action in zip(singles, actions)
                 ])
-                batch_actions = scores[batch.ptr[:-1] + actions, 0]
+                batch_actions = scores[batch.ptr[:-1] + actions]
                 torch.testing.assert_close(batch_actions, expected_actions)
 
                 expected_maxima = torch.stack([single.max() for single in singles])
                 batch_maxima = scores.new_full((batch.num_graphs,), -torch.inf)
-                batch_maxima.scatter_reduce_(0, batch.batch, scores[:, 0], reduce="amax")
+                batch_maxima.scatter_reduce_(0, batch.batch, scores, reduce="amax")
                 self.assertTrue((expected_maxima < 0).any())
                 torch.testing.assert_close(batch_maxima, expected_maxima)
 
@@ -69,9 +69,9 @@ class QNetworkIntegrationTests(unittest.TestCase):
         terminal = torch.tensor([False, True])
 
         optimizer.zero_grad()
-        chosen_scores = online(current)[current.ptr[:-1] + actions, 0]
+        chosen_scores = online(current)[current.ptr[:-1] + actions]
         with torch.no_grad():
-            next_scores = target(following)[:, 0]
+            next_scores = target(following)
             next_maxima = next_scores.new_full((following.num_graphs,), -torch.inf)
             next_maxima.scatter_reduce_(0, following.batch, next_scores, reduce="amax")
             td_targets = rewards + 0.9 * next_maxima.masked_fill(terminal, 0)

@@ -32,7 +32,7 @@
 | Global feature dimension $g$ | Nonnegative integer; use $g=1$ for $t/T$ and $g=0$ to omit global features |
 | Embedding dimension $d$ | Configurable positive even integer |
 | Message-passing depth $K$ | Configurable positive integer |
-| Maximum episode length $T$ | Configurable integer, $1\leq T\leq N$ |
+| Maximum episode length $T$ | Configurable positive integer that may exceed $N$ |
 | Activation | ReLU |
 | Neighborhood aggregation | Edge-weighted summation |
 | Residual connection | Concatenation followed by linear transformation |
@@ -246,7 +246,7 @@ G^{(2)}&=\operatorname{ReLU}(G^{(1)}W_6^\top)\in\mathbb R^{N\times(d/2)},\\
 \end{aligned}
 $$
 
-All $N$ Q-values are computed in a single forward pass.
+All $N$ Q-values are computed in a single forward pass. The public model removes the decoder's trailing size-one dimension and returns a tensor of shape `[N]`.
 
 ## 8. Trainable parameters
 
@@ -312,7 +312,7 @@ Pass `global_features` of shape $B\times g$ alongside the graph, with $B=1$ for 
 **Output**
 
 $$
-\mathbf Q_\Theta(s)=\begin{pmatrix}Q(s,a^{(1)};\Theta)\\Q(s,a^{(2)};\Theta)\\\vdots\\Q(s,a^{(N)};\Theta)\end{pmatrix}\in\mathbb R^{N\times1}.
+\mathbf Q_\Theta(s)=\begin{pmatrix}Q(s,a^{(1)};\Theta)\\Q(s,a^{(2)};\Theta)\\\vdots\\Q(s,a^{(N)};\Theta)\end{pmatrix}\in\mathbb R^{N}.
 $$
 
 Each output is the predicted Q-value of flipping its corresponding spin. Previously flipped spins are not masked at nonterminal decision steps.

@@ -128,7 +128,7 @@ class SpinGlassQNetworkTests(unittest.TestCase):
                      edge_index=torch.empty(2, 0, dtype=torch.long),
                      edge_attr=torch.empty(0, 1, dtype=torch.float64))
         model = SpinGlassQNetwork(1, 4, 2, 1e-50).double()
-        torch.testing.assert_close(model(graph), torch.zeros(1, 1, dtype=torch.float64))
+        torch.testing.assert_close(model(graph), torch.zeros(1, dtype=torch.float64))
         model.float()
         graph.x = graph.x.float()
         graph.edge_attr = graph.edge_attr.float()
@@ -140,7 +140,7 @@ class SpinGlassQNetworkTests(unittest.TestCase):
                      edge_index=torch.empty(2, 0, dtype=torch.long),
                      edge_attr=torch.empty(0, 1))
         model = SpinGlassQNetwork(1, 4, 2, 1e-42)
-        torch.testing.assert_close(model(graph), torch.zeros(1, 1))
+        torch.testing.assert_close(model(graph), torch.zeros(1))
         with torch.autocast("cpu", dtype=torch.bfloat16):
             with self.assertRaisesRegex(ValueError, "eps_norm.*normalization dtype"):
                 model(graph)
@@ -195,7 +195,7 @@ class SpinGlassQNetworkTests(unittest.TestCase):
         # The normalized nodes are (1, 0), (0, 1), (0, 1), summing to (1, 2).
         # The first hidden layer gives (2.5, 0), (1.5, 0.5), (1.5, 0.5).
         # The second yields 2.5, 0, 0. The linear output preserves the negative score.
-        expected = torch.tensor([[-5.0], [0.0], [0.0]])
+        expected = torch.tensor([-5.0, 0.0, 0.0])
         torch.testing.assert_close(model(_chain(1)), expected)
 
     def test_parameter_count_matches_specification(self):
@@ -223,8 +223,8 @@ class SpinGlassQNetworkTests(unittest.TestCase):
             singleton_scores = model(Batch.from_data_list([first]))
             batch_scores = model(Batch.from_data_list([first, second]))
 
-        self.assertEqual(first_scores.shape, (3, 1))
-        self.assertEqual(batch_scores.shape, (5, 1))
+        self.assertEqual(first_scores.shape, (3,))
+        self.assertEqual(batch_scores.shape, (5,))
         torch.testing.assert_close(singleton_scores, first_scores)
         torch.testing.assert_close(batch_scores, torch.cat((first_scores, second_scores)))
 
@@ -251,7 +251,7 @@ class SpinGlassQNetworkTests(unittest.TestCase):
         model = SpinGlassQNetwork(2, 8, 2, 1e-6)
         batch = Batch.from_data_list([_chain(2), _pair()])
         local_actions = torch.tensor([0, 1])
-        scores = model(batch)[batch.ptr[:-1] + local_actions, 0]
+        scores = model(batch)[batch.ptr[:-1] + local_actions]
         loss = (scores - torch.tensor([1.0, -1.0])).square().mean()
         loss.backward()
 
