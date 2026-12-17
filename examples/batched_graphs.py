@@ -26,7 +26,7 @@ def main():
         torch.tensor([0.75]), torch.tensor([1, 1]), torch.tensor([[0], [1]])
     )
     batch = Batch.from_data_list([chain, pair])
-    network = SpinGlassQNetwork(node_feature_dim=1, embedding_dim=8, num_steps=2, eps_norm=1e-6).eval()
+    network = SpinGlassQNetwork(node_feature_dim=1, embedding_dim=8, num_layers=2, eps_norm=1e-6).eval()
 
     with torch.no_grad():
         q_values = network(batch)

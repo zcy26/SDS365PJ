@@ -31,7 +31,7 @@ Warm-up and each on-the-fly collection period call `roll_out` with a fixed explo
 1. **Episode setup.** Sample a new graph with fresh bond couplings at the start of every episode, during both replay warm-up and on-the-fly data generation. Keep those couplings fixed until the episode ends.
 2. **Replay warm-up.** Call `roll_out` with `num_data=num_initial_data` and `epsilon=2`. Values of $\epsilon\geq1$ select a spin uniformly at random without evaluating the Q-network or drawing an exploration coin toss. Each replay entry is a flip transition $(s, a, r, s', \text{done})$, where $r$ is the reward and $s'$ is the configuration after the flip. A flip that exhausts the budget stores its resulting configuration with `done=True`.
 3. On-the-fly data preparation and training: Each training period has 2 steps: $\epsilon$-greedy generation of data and training. Make a copy of $Q$ and fix its parameter $Q_{\bar{\theta}}$ (the target network), and flush it every `periods_to_flush_target` periods to the latest online network.
-   1. **Data generation.** Call `roll_out` with `num_data=num_data_per_period` and a fixed $0<\epsilon<1$. Use the online network's greedy action with probability $1-\epsilon$, or sample a random flip with probability $\epsilon$. Append the flips to replay and discard the oldest entries beyond `buffer_size`. If the policy stops or the flip budget is exhausted before reaching the quota, start a new episode with fresh couplings.
+   1. **Data generation.** Keep $\epsilon$ fixed within each `roll_out` call. It changes linearly from `epsilon_init` in the first period to `epsilon_final` at `epsilon_anneal_periods` and stays there for later periods. By default, annealing ends in the last training period. An annealing period of zero or one uses `epsilon_final` from the start. Both epsilon values must lie strictly between zero and one. Collect `num_data_per_period` flips by choosing the online network's greedy action with probability $1-\epsilon$ or sampling a random flip with probability $\epsilon$. Append the flips to replay and discard the oldest entries beyond `buffer_size`. If the policy stops or the flip budget is exhausted before reaching the quota, start a new episode with fresh couplings.
    2. Train for `num_steps_per_period` epochs ("double DQN" with $\gamma=1$): Draw `minibatch_size` transitions, fit the Bellman target: for $(s, a, r, s')$, choose next-step optimal from the online network: $a_*=\argmax_{a'}Q_\theta(s', a')$ or `stop` if all $Q(s',a)<0$. The target is $y=r+ Q_{\bar{\theta}}(s',a_*)$ if $s'$ is not done and $a_*$ is not stop, else $y=r$. Fit with loss $L=|Q_{\theta}(s,a)-y|^2$ (average over minibatch).
 4. Stop after `num_total_periods` periods.
 
@@ -41,13 +41,13 @@ Technical details:
 2. During evaluation, compare the lowest visited energy with the final energy to assess the stopping policy.
 3. Pass `global_seed` to `train_double_dqn` to seed Python, NumPy, and PyTorch, including CUDA. Pass a seed directly to a lattice constructor when creating a reproducible test instance.
 
-Launch a small training run from the checkout with the `IML_project` environment active.
+Launch training from the checkout with the `IML_project` environment active.
 
 ```bash
-python train_double_dqn.py examples/train_double_dqn.yaml
+PYTHONPATH=. python experiments/train_double_dqn.py path/to/config.yaml
 ```
 
-The example lists every trainer argument and runs on CPU. Set `device: cuda` to run on a CUDA GPU. Relative paths such as `train_dir` use the working directory.
+The YAML file supplies keyword arguments for `train_double_dqn`. Set `device: cpu` for CPU training or `device: cuda` for GPU training. Relative paths such as `train_dir` use the working directory.
 
 Pass `lattice_factory="Square2D"`, `"Square3D"`, or `"Kagome2D"` to `train_double_dqn`, and set the lattice size through `lattice_kwargs`. Before warm-up, the trainer records the lattice name, effective constructor arguments, and `episode_kwargs` (`max_flip`, `random_init`, `higher_order_stability`, and `use_history`) in `train_dir/ising_model.json`. The trainer infers `node_feature_dim` and `global_features_dim` from those settings. Omit both from the trainer's `model_kwargs`. Checkpoints include both widths in `model_kwargs` for reconstructing `SpinGlassQNetwork` directly.
 
@@ -61,13 +61,13 @@ To score a fixed test set, call `validation_loss(online=model, transitions=test_
 
 1. **Graph embedding.** The model uses a PyTorch Geometric (PyG) graph. A physical bond is represented by two directed edges carrying the same signed feature $e_{ij}=J_{ij}\sigma_i\sigma_j$. The first node feature is local stability $\lambda_i=\sum_{j\in\mathcal N(i)}e_{ij}$. Callers can append columns such as a spin's normalized flip count $C_i/T$. For $p$ node features, the input tensors are `x` of shape `[N, p]`, `edge_index` of shape `[2, 2M]`, and `edge_attr` of shape `[2M, 1]`. [Graph feature builder](spinglass/graph_features.py)
 
-   The encoder projects the node features to width $d$ with a bias-free linear layer and ReLU. In each of $K$ message-passing rounds, it sums signed neighbor messages.
+   The encoder projects the node features to width $d$ with a bias-free linear layer and ReLU. In each of $K$ message-passing layers (`num_layers`), it sums signed neighbor messages.
 
    $$
    \mathbf m_i^{(k)}=\sum_{j\in\mathcal N(i)}e_{ij}\mathbf h_j^{(k-1)}.
    $$
 
-   Separate linear projections map the neighbor sum and the previous node embedding to width $d/2$. The encoder concatenates the projections, applies ReLU, and concatenates the result with the previous embedding. A residual linear projection maps back to width $d$, followed by per-node $L^2$ normalization with an epsilon floor. All rounds reuse the same weights.
+   Separate linear projections map the neighbor sum and the previous node embedding to width $d/2$. The encoder concatenates the projections, applies ReLU, and concatenates the result with the previous embedding. A residual linear projection maps back to width $d$, followed by per-node $L^2$ normalization with an epsilon floor. The default `tie_weights=True` shares the message-passing weights across layers. Set `tie_weights=False` to give each layer its own weights.
 
 2. **Output layers.** The network sums the final node embeddings within each graph, $\mathbf z_s=\sum_{i\in V}\mathbf z_i$. A shared bias-free MLP takes $[\mathbf z_s,\mathbf z_i,\mathbf f]$ for each spin and predicts its Q-value. The graph-level vector $\mathbf f$ carries episode progress $t/T$ and is shared across all spins in that graph. With $g$ global features, the decoder widths are $(2d+g)\to d\to d/2\to1$, with ReLU after each hidden layer and a linear output. [Q-network implementation](spinglass/q_network.py)
 

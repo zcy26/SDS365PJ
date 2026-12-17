@@ -28,7 +28,7 @@ GraphState = tuple[Data, Tensor]  # Graph and its global-feature vector [g].
 
 @dataclass(frozen=True)
 class Transition:
-    """One CPU replay entry for a flip, including its next state and terminal flag."""
+    """One recorded flip, including its next state and terminal flag."""
 
     state: GraphState
     action: int
@@ -317,8 +317,13 @@ def evaluate(
     random_init: bool = False,
     higher_order_stability: int = 0,
     use_history: bool = False,
+    random_seed: int | None = None,
+    store_on_cpu: bool = True,
 ) -> list[Transition]:
-    """Reset the lattice's spins and return all flips from one greedy episode."""
+    """Return the flips from a greedy episode, optionally seeding the initial spins.
+
+    Set ``store_on_cpu=False`` to keep the returned states on the lattice device.
+    """
     if type(max_flip) is not int or max_flip <= 0:
         raise ValueError("max_flip must be a positive integer")
 
@@ -329,7 +334,7 @@ def evaluate(
     was_training = network.training
     network.eval()
     try:
-        lattice.reset(random_init=random_init)
+        lattice.reset(random_init=random_init, random_seed=random_seed)
         state = lattice.snapshot_to_data(**snapshot_kwargs)
         for num_flips in tqdm(
             range(1, max_flip + 1), desc="Greedy evaluation", unit="flip", leave=False,
@@ -342,7 +347,11 @@ def evaluate(
             next_state = lattice.snapshot_to_data(**snapshot_kwargs)
             transitions.append(
                 Transition(
-                    _cpu_state(state), action, reward, _cpu_state(next_state), done=num_flips == max_flip
+                    _cpu_state(state) if store_on_cpu else state,
+                    action,
+                    reward,
+                    _cpu_state(next_state) if store_on_cpu else next_state,
+                    done=num_flips == max_flip,
                 )
             )
             state = next_state
@@ -364,8 +373,10 @@ def train_double_dqn(
     num_steps_per_period: int,
     periods_to_flush_target: int,
     num_total_periods: int,
-    epsilon: float,
+    epsilon_init: float,
+    epsilon_final: float,
     train_dir: str | Path,
+    epsilon_anneal_periods: int | None = None,
     save_every_period: int = 1,
     validation_lattice_num: int = 0,
     validate_every_step: int = 0,
@@ -407,12 +418,19 @@ def train_double_dqn(
         Number of training periods between target network updates.
     num_total_periods : int
         Number of data collection and optimization periods.
-    epsilon : float
-        Probability of choosing a random flip during on-the-fly collection.
+    epsilon_init : float
+        Initial probability of choosing a random flip. Must lie strictly
+        between zero and one.
+    epsilon_final : float
+        Probability of choosing a random flip from the end of annealing onward.
         Must lie strictly between zero and one.
     train_dir : str or pathlib.Path
         Output directory for the Ising model JSON, TensorBoard events, and
         checkpoint. The trainer creates the directory as needed.
+    epsilon_anneal_periods : int or None, default=None
+        Period when the linear schedule reaches ``epsilon_final``. None uses
+        ``num_total_periods``. Zero or one uses ``epsilon_final`` from the first
+        period.
     save_every_period : int, default=1
         Number of periods between intermediate checkpoint saves. Set to zero
         to save only at the end of training. Both final checkpoints store model
@@ -472,16 +490,20 @@ def train_double_dqn(
     for name, value in positive_counts.items():
         if type(value) is not int or value <= 0:
             raise ValueError(f"{name} must be a positive integer")
+    if epsilon_anneal_periods is None:
+        epsilon_anneal_periods = num_total_periods
     nonnegative_counts = dict(
         num_initial_data=num_initial_data, num_data_per_period=num_data_per_period,
         num_steps_per_period=num_steps_per_period, num_total_periods=num_total_periods,
+        epsilon_anneal_periods=epsilon_anneal_periods,
         validation_lattice_num=validation_lattice_num, validate_every_step=validate_every_step,
     )
     for name, value in nonnegative_counts.items():
         if type(value) is not int or value < 0:
             raise ValueError(f"{name} must be a nonnegative integer")
-    if not 0 < epsilon < 1:
-        raise ValueError("epsilon must be in (0, 1) for on-the-fly data collection")
+    for name, value in (("epsilon_init", epsilon_init), ("epsilon_final", epsilon_final)):
+        if not 0 < value < 1:
+            raise ValueError(f"{name} must be in (0, 1) for on-the-fly data collection")
     if not 0 <= gamma <= 1:
         raise ValueError("gamma must be in [0, 1]")
     if not isinstance(save_every_period, int) or save_every_period < 0:
@@ -565,6 +587,10 @@ def train_double_dqn(
         # train
         for period in range(1, num_total_periods + 1):
             # generate data
+            epsilon = epsilon_final
+            if period < epsilon_anneal_periods:
+                fraction = (period - 1) / (epsilon_anneal_periods - 1)
+                epsilon = (1 - fraction) * epsilon_init + fraction * epsilon_final
             online.eval()
             replay.extend(roll_out(**rollout_kwargs, num_data=num_data_per_period, epsilon=epsilon))
             online.train()
@@ -607,13 +633,13 @@ def train_double_dqn(
             # save checkpoint
             if save_every_period and period % save_every_period == 0:
                 latest_checkpoint = make_checkpoint(period, val_loss)
-                _save_checkpoint(train_dir / "latest_checkpoint.pt", latest_checkpoint)
+                _save_checkpoint(train_dir / "latest_checkpoint.ckpt", latest_checkpoint)
                 if validate_every_step:
-                    _save_checkpoint(train_dir / "best_checkpoint.pt", best_checkpoint or latest_checkpoint)
+                    _save_checkpoint(train_dir / "best_checkpoint.ckpt", best_checkpoint or latest_checkpoint)
 
         # save final
         latest_checkpoint = make_checkpoint(num_total_periods, val_loss)
-        _save_checkpoint(train_dir / "latest_checkpoint.pt", latest_checkpoint)
-        _save_checkpoint(train_dir / "best_checkpoint.pt", best_checkpoint or latest_checkpoint)
+        _save_checkpoint(train_dir / "latest_checkpoint.ckpt", latest_checkpoint)
+        _save_checkpoint(train_dir / "best_checkpoint.ckpt", best_checkpoint or latest_checkpoint)
 
     return TrainingResult(online, losses, validation_losses)

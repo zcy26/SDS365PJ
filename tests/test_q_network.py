@@ -1,6 +1,7 @@
 """Checks for the spin glass encoder and complete Q-network."""
 
 import unittest
+from itertools import product
 
 import torch
 from torch_geometric.data import Batch, Data
@@ -52,32 +53,32 @@ class SpinGlassEncoderTests(unittest.TestCase):
     def test_matches_dense_reference(self):
         adjacency = torch.tensor([[0.0, 2.0, 0.0], [2.0, 0.0, -3.0], [0.0, -3.0, 0.0]])
         eps_norm = 1e-6
-        for node_feature_dim in (1, 2):
-            for num_steps in (1, 2):
-                with self.subTest(node_feature_dim=node_feature_dim, num_steps=num_steps):
-                    graph = _chain(node_feature_dim)
-                    encoder = _SpinGlassEncoder(node_feature_dim, 4, num_steps, eps_norm)
-                    layer = encoder.message_passing
-                    with torch.no_grad():
-                        expected = (graph.x @ encoder.input_transform.weight.T).relu()
-                        for _ in range(num_steps):
-                            neighbors = adjacency @ expected @ layer.neighbor_transform.weight.T
-                            own = expected @ layer.self_transform.weight.T
-                            update = torch.cat((neighbors, own), dim=1).relu()
-                            residual = torch.cat((expected, update), dim=1) @ layer.residual_transform.weight.T
-                            norms = residual.norm(dim=1, keepdim=True).clamp_min(eps_norm)
-                            expected = residual / norms
+        for node_feature_dim, num_layers, tie_weights in product((1, 2), (1, 2), (True, False)):
+            with self.subTest(node_feature_dim=node_feature_dim, num_layers=num_layers, tie_weights=tie_weights):
+                graph = _chain(node_feature_dim)
+                encoder = _SpinGlassEncoder(node_feature_dim, 4, num_layers, eps_norm, tie_weights=tie_weights)
+                layers = (encoder.message_passing,) * num_layers if tie_weights else encoder.message_passing
+                with torch.no_grad():
+                    expected = (graph.x @ encoder.input_transform.weight.T).relu()
+                    for layer in layers:
+                        neighbors = adjacency @ expected @ layer.neighbor_transform.weight.T
+                        own = expected @ layer.self_transform.weight.T
+                        update = torch.cat((neighbors, own), dim=1).relu()
+                        residual = torch.cat((expected, update), dim=1) @ layer.residual_transform.weight.T
+                        norms = residual.norm(dim=1, keepdim=True).clamp_min(eps_norm)
+                        expected = residual / norms
 
-                    actual = encoder(graph)
-                    self.assertEqual(actual.shape, (3, 4))
-                    torch.testing.assert_close(actual, expected)
+                actual = encoder(graph)
+                self.assertEqual(actual.shape, (3, 4))
+                torch.testing.assert_close(actual, expected)
 
-    def test_weight_shapes_are_independent_of_depth(self):
-        for num_steps in (1, 3):
-            with self.subTest(num_steps=num_steps):
-                encoder = _SpinGlassEncoder(2, 4, num_steps, 1e-6)
+    def test_weight_shapes_match_sharing_mode(self):
+        for num_layers, tie_weights in product((1, 3), (True, False)):
+            with self.subTest(num_layers=num_layers, tie_weights=tie_weights):
+                encoder = _SpinGlassEncoder(2, 4, num_layers, 1e-6, tie_weights=tie_weights)
                 shapes = [tuple(parameter.shape) for parameter in encoder.parameters()]
-                self.assertCountEqual(shapes, [(4, 2), (2, 4), (2, 4), (4, 8)])
+                num_blocks = 1 if tie_weights else num_layers
+                self.assertCountEqual(shapes, [(4, 2)] + [(2, 4), (2, 4), (4, 8)] * num_blocks)
 
     def test_batch_matches_separate_graphs_and_backpropagates(self):
         encoder = _SpinGlassEncoder(2, 4, 2, 1e-6)
@@ -96,11 +97,12 @@ class SpinGlassEncoderTests(unittest.TestCase):
                 self.assertTrue(torch.isfinite(parameter.grad).all())
 
     def test_invalid_hyperparameters(self):
-        valid = dict(node_feature_dim=2, embedding_dim=4, num_steps=2, eps_norm=1e-6)
+        valid = dict(node_feature_dim=2, embedding_dim=4, num_layers=2, eps_norm=1e-6)
         for name, value in (
             ("node_feature_dim", 0),
             ("embedding_dim", 3),
-            ("num_steps", 0),
+            ("num_layers", 0),
+            ("tie_weights", "false"),
             ("eps_norm", 0.0),
             ("eps_norm", float("inf")),
         ):
@@ -200,9 +202,9 @@ class SpinGlassQNetworkTests(unittest.TestCase):
 
     def test_parameter_count_matches_specification(self):
         for feature_dim, embedding_dim in ((1, 8), (2, 8), (2, 16)):
-            for num_steps in (1, 3):
-                with self.subTest(p=feature_dim, d=embedding_dim, K=num_steps):
-                    model = SpinGlassQNetwork(feature_dim, embedding_dim, num_steps, 1e-6)
+            for num_layers in (1, 3):
+                with self.subTest(p=feature_dim, d=embedding_dim, K=num_layers):
+                    model = SpinGlassQNetwork(feature_dim, embedding_dim, num_layers, 1e-6)
                     p, d = feature_dim, embedding_dim
                     parameters = list(model.parameters())
                     self.assertEqual(len(parameters), 7)

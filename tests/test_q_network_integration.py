@@ -104,7 +104,7 @@ class QNetworkIntegrationTests(unittest.TestCase):
             torch.testing.assert_close(target(following), online(following))
 
     def test_state_dict_save_and_load_restores_predictions(self):
-        config = dict(node_feature_dim=7, embedding_dim=8, num_steps=2, eps_norm=1e-6)
+        config = dict(node_feature_dim=7, embedding_dim=8, num_layers=2, eps_norm=1e-6)
         model = SpinGlassQNetwork(**config).eval()
         batch = Batch.from_data_list(_graphs(config["node_feature_dim"]))
         checkpoint = io.BytesIO()

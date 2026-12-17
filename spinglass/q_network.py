@@ -45,21 +45,34 @@ class _SpinGlassEncoder(nn.Module):
     """Encode one spin graph or a disconnected PyG batch into node embeddings."""
 
     def __init__(
-        self, node_feature_dim: int, embedding_dim: int, num_steps: int, eps_norm: float
+        self,
+        node_feature_dim: int,
+        embedding_dim: int,
+        num_layers: int,
+        eps_norm: float,
+        *,
+        tie_weights: bool = True,
     ) -> None:
         super().__init__()
         if type(node_feature_dim) is not int or node_feature_dim < 1:
             raise ValueError("node_feature_dim must be a positive integer")
         if type(embedding_dim) is not int or embedding_dim < 2 or embedding_dim % 2:
             raise ValueError("embedding_dim must be a positive even integer")
-        if type(num_steps) is not int or num_steps < 1:
-            raise ValueError("num_steps must be a positive integer")
+        if type(num_layers) is not int or num_layers < 1:
+            raise ValueError("num_layers must be a positive integer")
         if not isfinite(eps_norm) or eps_norm <= 0:
             raise ValueError("eps_norm must be positive and finite")
+        if type(tie_weights) is not bool:
+            raise ValueError("tie_weights must be a boolean")
 
-        self.num_steps = num_steps
+        self.num_layers = num_layers
         self.input_transform = nn.Linear(node_feature_dim, embedding_dim, bias=False)  # W1
-        self.message_passing = _SpinGlassMessagePassing(embedding_dim, eps_norm)
+        if tie_weights:
+            self.message_passing = _SpinGlassMessagePassing(embedding_dim, eps_norm)
+        else:
+            self.message_passing = nn.ModuleList(
+                _SpinGlassMessagePassing(embedding_dim, eps_norm) for _ in range(num_layers)
+            )
 
     def forward(self, graph: Data | Batch) -> Tensor:
         """Return [N, d] node embeddings in input node order.
@@ -72,8 +85,11 @@ class _SpinGlassEncoder(nn.Module):
         indices for a Batch, so messages stay within their graph.
         """
         h = F.relu(self.input_transform(graph.x))
-        for _ in range(self.num_steps):
-            h = self.message_passing(h, graph.edge_index, graph.edge_attr)
+        layers = self.message_passing
+        if not isinstance(layers, nn.ModuleList):
+            layers = (layers,) * self.num_layers
+        for layer in layers:
+            h = layer(h, graph.edge_index, graph.edge_attr)
         return h
 
 
@@ -98,6 +114,10 @@ class _SpinGlassDecoder(nn.Module):
 class SpinGlassQNetwork(nn.Module):
     """Predict one Q-value per spin for a PyG Data object or Batch.
 
+    The encoder applies ``num_layers`` message-passing layers. By default,
+    ``tie_weights=True`` shares their weights. Set it to False for independent
+    message-passing weights in every layer.
+
     Supply floating-point x [N, p] and edge_attr [E, 1], and long
     edge_index [2, E]. Here N is the total number of spins, p is the node
     feature width, and E is the total number of directed edges. The node
@@ -118,15 +138,19 @@ class SpinGlassQNetwork(nn.Module):
         self,
         node_feature_dim: int,
         embedding_dim: int,
-        num_steps: int,
+        num_layers: int,
         eps_norm: float,
         global_features_dim: int = 0,
+        *,
+        tie_weights: bool = True,
     ) -> None:
         super().__init__()
         if type(global_features_dim) is not int or global_features_dim < 0:
             raise ValueError("global_features_dim must be a non-negative integer")
         self.global_features_dim = global_features_dim
-        self.encoder = _SpinGlassEncoder(node_feature_dim, embedding_dim, num_steps, eps_norm)
+        self.encoder = _SpinGlassEncoder(
+            node_feature_dim, embedding_dim, num_layers, eps_norm, tie_weights=tie_weights
+        )
         self.decoder = _SpinGlassDecoder(embedding_dim, global_features_dim)
 
     def forward(self, graph: Data | Batch, global_features: Tensor | None = None) -> Tensor:

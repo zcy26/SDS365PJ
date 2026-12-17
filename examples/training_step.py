@@ -38,7 +38,7 @@ def main():
     terminal = torch.tensor([False, True])
     discount = 0.9
 
-    model_config = dict(node_feature_dim=1, embedding_dim=8, num_steps=2, eps_norm=1e-6)
+    model_config = dict(node_feature_dim=1, embedding_dim=8, num_layers=2, eps_norm=1e-6)
     online_network = SpinGlassQNetwork(**model_config)
     target_network = SpinGlassQNetwork(**model_config).eval()
     target_network.load_state_dict(online_network.state_dict())

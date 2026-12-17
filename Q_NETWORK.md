@@ -54,7 +54,7 @@ chain = build_graph_data(
 )
 # Bond features are -2 and +3, so x = [[-2], [1], [3]].
 model = SpinGlassQNetwork(
-    node_feature_dim=1, embedding_dim=8, num_steps=2, eps_norm=1e-6, global_features_dim=1
+    node_feature_dim=1, embedding_dim=8, num_layers=2, eps_norm=1e-6, global_features_dim=1
 )
 t, T = 1, 3
 
@@ -142,7 +142,7 @@ $$
 \end{aligned}
 $$
 
-`_SpinGlassMessagePassing` uses PyG's `MessagePassing` with source-to-target flow and sum aggregation. Each directed edge multiplies the source embedding by its signed scalar. The separate neighbor and self projections each produce $d/2$ components. The residual projection takes the old embedding followed by the update, and the normalization acts independently on each node row. `_SpinGlassEncoder` reuses the same block, and therefore the same $W_2,W_3,W_4$, for every round. [q_network.py](spinglass/q_network.py)
+`_SpinGlassMessagePassing` uses PyG's `MessagePassing` with source-to-target flow and sum aggregation. Each directed edge multiplies the source embedding by its signed scalar. The separate neighbor and self projections each produce $d/2$ components. The residual projection takes the old embedding followed by the update, and the normalization acts independently on each node row. With `tie_weights=True`, every layer shares $W_2,W_3,W_4$. With `tie_weights=False`, layer $k$ has its own $W_2^{(k)},W_3^{(k)},W_4^{(k)}$. [q_network.py](spinglass/q_network.py)
 
 ### 2. Pool within each graph and decode every action
 
@@ -174,13 +174,16 @@ $$
 |---|---|---|---|
 | `node_feature_dim` | Positive integer $p$ | Input width, equal to `x.size(1)` | `1` |
 | `embedding_dim` | Positive even integer $d$ | Node embedding and first decoder-layer width | `8` |
-| `num_steps` | Positive integer $K$ | Number of applications of the shared message-passing block | `2` |
+| `num_layers` | Positive integer $K$ | Number of message-passing layers | `2` |
 | `eps_norm` | Positive finite $\epsilon_{\rm norm}$ that remains positive and finite in the normalization dtype | Lower bound on each normalization denominator | `1e-6` |
 | `global_features_dim` | Nonnegative integer $g$, default `0` | Global feature width added to the decoder input | `1` for $t/T$ |
+| `tie_weights` | Boolean, default `True` | Share message-passing weights across layers | `False` for independent weights |
 
 Each message-passing round checks `eps_norm` in the dtype of the computed row norms. An epsilon that rounds to zero or infinity raises `ValueError` during the forward pass. This check follows model dtype conversion and autocast. Choose an epsilon appropriate for the execution dtype.
 
-The seven linear transformations are bias-free. Their total parameter count is $\frac{11}{2}d^2+d(p+g)+\frac{d}{2}$, giving 372 parameters for $d=8$, $p=1$, and $g=1$. Increasing $K$ reuses these parameters. The caller supplies $t/T$ at each forward pass.
+All linear transformations are bias-free. With `tie_weights=True` (default), the parameter count is $\frac{11}{2}d^2+d(p+g)+\frac{d}{2}$, giving 372 parameters for $d=8$, $p=1$, and $g=1$. With `tie_weights=False`, each additional layer adds $3d^2$ parameters. The caller supplies $t/T$ at each forward pass.
+
+To load a checkpoint saved before the rename, use `num_layers` in place of `num_steps` in its `model_kwargs`. The default tied model loads the saved `model_state_dict` directly.
 
 ## Running the examples and tests
 

@@ -28,7 +28,7 @@ def main():
         couplings, spins, undirected_bonds, additional_node_features=normalized_counts
     )
     network = SpinGlassQNetwork(
-        node_feature_dim=graph.x.size(1), embedding_dim=8, num_steps=2, eps_norm=1e-6
+        node_feature_dim=graph.x.size(1), embedding_dim=8, num_layers=2, eps_norm=1e-6
     ).eval()
 
     with torch.no_grad():

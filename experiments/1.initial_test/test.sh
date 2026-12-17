@@ -1,0 +1,1 @@
+python ../test_policy.py test_policy.yaml

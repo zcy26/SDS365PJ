@@ -39,10 +39,10 @@
 | Embedding normalization | Row-wise $L^2$ after each message-passing layer |
 | Initial embedding normalization | None |
 | Global pooling | Summation |
-| GNN parameter sharing | Shared across all $K$ layers |
+| GNN parameter sharing | Shared across all $K$ layers with `tie_weights=True` (default), independent with `tie_weights=False` |
 | Linear transformation biases | None |
 
-Numerical values of $d$, $K$, $T$, and $\epsilon_{\mathrm{norm}}$ remain to be finalized. Weight sharing and bias-free transformations are the current specification assumptions.
+Numerical values of $d$, $K$, $T$, and $\epsilon_{\mathrm{norm}}$ remain to be finalized. The code configures $K$ with `num_layers`. All transformations are bias-free.
 
 ## 2. Physical system and state representation
 
@@ -164,7 +164,7 @@ $$
 \mathbf h_i^{(k)}=\frac{\bar{\mathbf h}_i^{(k)}}{\max(\|\bar{\mathbf h}_i^{(k)}\|_2,\epsilon_{\mathrm{norm}})}.
 $$
 
-Normalization is independent for each vertex along its embedding dimension. A zero vector remains zero. The same $W_2,W_3,W_4$ are shared across all message-passing layers.
+Normalization is independent for each vertex along its embedding dimension. A zero vector remains zero. With tied weights, every layer shares $W_2,W_3,W_4$. With independent weights, the formulas at layer $k$ use $W_2^{(k)},W_3^{(k)},W_4^{(k)}$.
 
 The implementation checks that $\epsilon_{\mathrm{norm}}$ remains positive and finite in the runtime row-norm dtype, including after dtype conversion or autocast. A value that rounds to zero or infinity raises `ValueError` during the forward pass.
 

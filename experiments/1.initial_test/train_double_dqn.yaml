@@ -1,0 +1,43 @@
+# lattice
+lattice_factory: Square2D
+lattice_kwargs:
+  size: 8
+  coupling_std: 1.0
+  PBC: true
+
+# model
+model_kwargs:
+  embedding_dim: 64
+  num_layers: 5
+  tie_weights: True
+  eps_norm: 1.e-6
+
+# exploration
+max_flip: 64
+use_history: true
+higher_order_stability: 2
+random_init: true
+gamma: 1.0
+epsilon_init: 0.25  # greedy exploration parameter
+epsilon_final: 0.1
+epsilon_anneal_periods: 60
+
+# dataset size
+num_initial_data: 1000
+num_data_per_period: 200
+buffer_size: 5000
+minibatch_size: 64
+num_steps_per_period: 50
+periods_to_flush_target: 1
+num_total_periods: 80
+
+# system
+train_dir: ./
+save_every_period: 1
+validation_lattice_num: 3
+validate_every_step: 25
+
+optimizer_kwargs:
+  lr: 0.001
+global_seed: 42
+device: cpu

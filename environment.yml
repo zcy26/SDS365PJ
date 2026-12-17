@@ -15,6 +15,7 @@ dependencies:
   - pyyaml
   - tensorboard
   - pip:
-      - --extra-index-url https://download.pytorch.org/whl/cu132  # For Chengyan's GPU
-      - torch==2.15.0+cu132  # cu132 is for Chengyan's GPU
+      # - --extra-index-url https://download.pytorch.org/whl/cu132  # For Chengyan's GPU
+      # - torch==2.15.0+cu132  # cu132 is for Chengyan's GPU
+      - torch==2.15.0
       - torch-geometric==2.8.1
