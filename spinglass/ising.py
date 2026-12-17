@@ -253,3 +253,13 @@ class Kagome2D(_GaussianLattice):
 
         bonds = [torch.stack((source.flatten(), target.flatten())) for source, target in pairs]
         return cells.numel(), torch.cat(bonds, dim=1)
+
+
+def get_lattice_factory(name: str) -> type[IsingBase]:
+    """Look up a lattice constructor by its public name."""
+    factories = {"Square2D": Square2D, "Square3D": Square3D, "Kagome2D": Kagome2D}
+    try:
+        return factories[name]
+    except KeyError:
+        choices = ", ".join(factories)
+        raise ValueError(f"Unknown lattice {name!r}. Choose from {choices}.") from None

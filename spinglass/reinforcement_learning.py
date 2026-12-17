@@ -1,18 +1,25 @@
 """Finite-horizon Double DQN for single-spin flips."""
 
+import json
 import random
 from collections import deque
 from collections.abc import Callable, Mapping, Sequence
 from copy import copy, deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from inspect import signature
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
+import numpy as np
 import torch
 from torch import Tensor
 from torch.nn import functional as F
+from torch.utils.tensorboard import SummaryWriter
 from torch_geometric.data import Batch, Data
+from tqdm import tqdm
 
-from .ising import IsingBase
+from .ising import IsingBase, get_lattice_factory
 from .q_network import SpinGlassQNetwork
 
 
@@ -34,6 +41,7 @@ class Transition:
 class TrainingResult:
     model: SpinGlassQNetwork
     losses: list[float]
+    validation_losses: list[float] = field(default_factory=list)
 
 
 def _batch_states(states: Sequence[GraphState]) -> tuple[Batch, Tensor | None]:
@@ -146,15 +154,13 @@ def _double_dqn_targets(
     return values
 
 
-def optimize_batch(
+def _compute_loss(
     *,
     online: SpinGlassQNetwork,
     target: SpinGlassQNetwork,
-    optimizer: torch.optim.Optimizer,
     transitions: Sequence[Transition],
-    gamma: float = 1.0,
-) -> float:
-    """Take one optimizer step on a replay minibatch and return its mean TD loss."""
+    gamma: float,
+) -> Tensor:
     if not transitions:
         raise ValueError("transitions must contain at least one replay entry")
     if any(
@@ -172,10 +178,75 @@ def optimize_batch(
         online=online, target=target, transitions=transitions, gamma=gamma
     )  # r + gamma * max_a' Q(s', a')
     loss = F.mse_loss(predictions, targets)
+    if torch.isnan(loss):
+        raise FloatingPointError("TD loss is NaN")
+    return loss
+
+
+def optimize_batch(
+    *,
+    online: SpinGlassQNetwork,
+    target: SpinGlassQNetwork,
+    optimizer: torch.optim.Optimizer,
+    transitions: Sequence[Transition],
+    gamma: float = 1.0,
+) -> float:
+    """Take one optimizer step on a replay minibatch and return its mean TD loss."""
+    loss = _compute_loss(online=online, target=target, transitions=transitions, gamma=gamma)
     optimizer.zero_grad()
     loss.backward()
+    torch.nn.utils.clip_grad_value_(online.parameters(), 1.0)
     optimizer.step()
     return loss.item()
+
+
+@torch.no_grad()
+def validation_loss(
+    *,
+    online: SpinGlassQNetwork,
+    transitions: Sequence[Transition],
+    minibatch_size: int,
+    target: SpinGlassQNetwork | None = None,
+    gamma: float = 1.0,
+) -> float:
+    """Compute mean TD loss on fixed transitions without updating either model.
+
+    Use the online model for bootstrap values when target is None. A separate
+    target should share the online model's device and dtype. Return inf if
+    there are no transitions to score.
+    """
+    if type(minibatch_size) is not int or minibatch_size <= 0:
+        raise ValueError("minibatch_size must be a positive integer")
+    if not 0 <= gamma <= 1:
+        raise ValueError("gamma must be in [0, 1]")
+    if not transitions:
+        return float("inf")
+
+    target = online if target is None else target
+    online_training, target_training = online.training, target.training
+    parameter = next(online.parameters())
+    total = parameter.new_zeros((), dtype=torch.promote_types(parameter.dtype, torch.float32))
+    online.eval()
+    target.eval()
+    try:
+        for start in tqdm(
+            range(0, len(transitions), minibatch_size),
+            desc="Scoring validation batches", unit="batch", leave=False,
+        ):
+            batch = transitions[start : start + minibatch_size]
+            loss = _compute_loss(online=online, target=target, transitions=batch, gamma=gamma)
+            total.add_(loss.to(total.dtype), alpha=len(batch))
+        return (total / len(transitions)).item()
+    finally:
+        online.train(online_training)
+        target.train(target_training)
+
+
+def _save_checkpoint(path: Path, checkpoint: dict[str, Any]) -> None:
+    with TemporaryDirectory(dir=path.parent) as staging_dir:
+        staged = Path(staging_dir) / path.name
+        torch.save(checkpoint, staged)
+        staged.replace(path)
 
 
 def _cpu_state(state: GraphState) -> GraphState:
@@ -204,20 +275,66 @@ def roll_out(
         raise ValueError("max_flip must be a positive integer")
     if not epsilon > 0:
         raise ValueError("epsilon must be positive when collecting flips")
+    if "seed" in lattice_kwargs:
+        raise ValueError("Omit seed from lattice_kwargs and use torch.manual_seed for reproducibility")
 
     lattice_options = dict(lattice_kwargs, device=next(network.parameters()).device)
     transitions: list[Transition] = []
     snapshot_kwargs = dict(
         higher_order_stability=higher_order_stability, use_history=use_history, max_flip=max_flip
     )
-    while len(transitions) < num_data:
-        lattice = lattice_factory(**lattice_options)
+    with tqdm(total=num_data, desc="Collecting rollout flips", unit="flip", leave=False) as progress:
+        while len(transitions) < num_data:
+            lattice = lattice_factory(**lattice_options)
+            lattice.reset(random_init=random_init)
+            state = lattice.snapshot_to_data(**snapshot_kwargs)
+
+            num_steps = min(max_flip, num_data - len(transitions))
+            for num_flips in range(1, num_steps + 1):
+                action = select_action(network=network, state=state, epsilon=epsilon)
+                if action is None:
+                    break
+
+                reward = -lattice.flip(action).item()
+                next_state = lattice.snapshot_to_data(**snapshot_kwargs)
+                transitions.append(
+                    Transition(
+                        _cpu_state(state), action, reward, _cpu_state(next_state), done=num_flips == max_flip
+                    )
+                )
+                progress.update(1)
+                state = next_state
+
+    return transitions
+
+
+@torch.no_grad()
+def evaluate(
+    *,
+    lattice: IsingBase,
+    network: SpinGlassQNetwork,
+    max_flip: int,
+    random_init: bool = False,
+    higher_order_stability: int = 0,
+    use_history: bool = False,
+) -> list[Transition]:
+    """Reset the lattice's spins and return all flips from one greedy episode."""
+    if type(max_flip) is not int or max_flip <= 0:
+        raise ValueError("max_flip must be a positive integer")
+
+    transitions: list[Transition] = []
+    snapshot_kwargs = dict(
+        higher_order_stability=higher_order_stability, use_history=use_history, max_flip=max_flip
+    )
+    was_training = network.training
+    network.eval()
+    try:
         lattice.reset(random_init=random_init)
         state = lattice.snapshot_to_data(**snapshot_kwargs)
-
-        num_steps = min(max_flip, num_data - len(transitions))
-        for num_flips in range(1, num_steps + 1):
-            action = select_action(network=network, state=state, epsilon=epsilon)
+        for num_flips in tqdm(
+            range(1, max_flip + 1), desc="Greedy evaluation", unit="flip", leave=False,
+        ):
+            action = select_action(network=network, state=state, epsilon=0.0)
             if action is None:
                 break
 
@@ -229,13 +346,14 @@ def roll_out(
                 )
             )
             state = next_state
-
+    finally:
+        network.train(was_training)
     return transitions
 
 
 def train_double_dqn(
     *,
-    lattice_factory: Callable[..., IsingBase],
+    lattice_factory: str,
     lattice_kwargs: Mapping[str, Any],
     model_kwargs: Mapping[str, Any],
     max_flip: int,
@@ -247,24 +365,106 @@ def train_double_dqn(
     periods_to_flush_target: int,
     num_total_periods: int,
     epsilon: float,
+    train_dir: str | Path,
+    save_every_period: int = 1,
+    validation_lattice_num: int = 0,
+    validate_every_step: int = 0,
     use_history: bool = False,
     higher_order_stability: int = 0,
     random_init: bool = False,
     gamma: float = 1.0,
-    optimizer_factory: Callable[..., torch.optim.Optimizer] = torch.optim.Adam,
     optimizer_kwargs: Mapping[str, Any] | None = None,
+    global_seed: int | None = None,
     device: torch.device | str = "cuda",
 ) -> TrainingResult:
-    """Train on freshly sampled lattices and return the model and TD losses.
+    """Train a Double DQN agent on freshly sampled Ising lattices.
 
-    Each episode calls the lattice factory with lattice_kwargs and the model's
-    device, which defaults to CUDA. For reproducible training, omit the lattice
-    seed and seed Python's random module and PyTorch before calling this function.
-    Replay snapshots stay on CPU. With use_history enabled, node
-    features include C_i/T and global features include t/T. Feature widths are
-    inferred and may also be supplied in model_kwargs if they match. Warm-up
-    and each training period start a new rollout, with epsilon=2 for warm-up.
+    Parameters
+    ----------
+    lattice_factory : {"Square2D", "Square3D", "Kagome2D"}
+        Name of the lattice constructor used to start each episode.
+    lattice_kwargs : mapping
+        Lattice constructor arguments, including the lattice size. The trainer
+        uses the model's device for each lattice. Omit ``seed`` so lattices
+        draw couplings from the global PyTorch RNG.
+    model_kwargs : mapping
+        Arguments for ``SpinGlassQNetwork``. Omit ``node_feature_dim`` and
+        ``global_features_dim`` so the trainer can infer them from the features.
+        Checkpoints include the inferred widths for model reconstruction.
+    max_flip : int
+        Positive flip budget per episode.
+    num_initial_data : int
+        Number of random flip transitions collected during replay warm-up.
+    num_data_per_period : int
+        Number of flip transitions collected at the start of each training period.
+    buffer_size : int
+        Maximum number of transitions retained in CPU replay.
+    minibatch_size : int
+        Number of replay transitions sampled for each optimizer step.
+    num_steps_per_period : int
+        Number of optimizer steps per training period.
+    periods_to_flush_target : int
+        Number of training periods between target network updates.
+    num_total_periods : int
+        Number of data collection and optimization periods.
+    epsilon : float
+        Probability of choosing a random flip during on-the-fly collection.
+        Must lie strictly between zero and one.
+    train_dir : str or pathlib.Path
+        Output directory for the Ising model JSON, TensorBoard events, and
+        checkpoint. The trainer creates the directory as needed.
+    save_every_period : int, default=1
+        Number of periods between intermediate checkpoint saves. Set to zero
+        to save only at the end of training. Both final checkpoints store model
+        weights on CPU and record the loss for those weights when available.
+    validation_lattice_num : int, default=0
+        Number of lattices sampled before warm-up for the fixed validation pool.
+    validate_every_step : int, default=0
+        Number of optimizer steps between validations within each period.
+        Set to zero to disable validation.
+    use_history : bool, default=False
+        Include the normalized per-spin flip count ``C_i/T`` as a node feature
+        and elapsed episode progress ``t/T`` as a global feature.
+    higher_order_stability : int, default=0
+        When at least two, add incident bond energy sums for powers two through
+        this value as node features.
+    random_init : bool, default=False
+        Start each episode with randomly initialized spins. The default starts
+        with all spins up.
+    gamma : float, default=1.0
+        Discount factor for Double DQN targets, in the interval [0, 1].
+    optimizer_kwargs : mapping or None, default=None
+        Keyword arguments passed to ``torch.optim.Adam``, such as ``lr``.
+    global_seed : int or None, default=None
+        Seed from 0 through 2**32 - 1 for Python, NumPy, and PyTorch, including
+        CUDA. None uses their existing global RNG states.
+    device : torch.device or str, default="cuda"
+        Device used by both Q-networks and by live lattices.
+
+    Returns
+    -------
+    TrainingResult
+        The trained online network, training TD losses, and validation losses
+        in the order they were recorded.
+
+    Notes
+    -----
+    Warm-up and each training period start with a fresh lattice. Warm-up uses
+    ``epsilon=2`` to select only random flips. The trainer clamps each gradient
+    value to [-1, 1] before updating the online network.
+
+    Before warm-up, the trainer writes the lattice and episode settings to
+    ``ising_model.json``. It records ``train/loss`` in TensorBoard after each
+    optimizer step. Validation runs one greedy episode per lattice and scores
+    every collected flip. It records an infinite loss if the pool produces no
+    flips. The best checkpoint uses the current model until a finite validation
+    loss is available or when validation is disabled.
     """
+    if global_seed is not None:
+        np.random.seed(global_seed)
+        random.seed(global_seed)
+        torch.manual_seed(global_seed)
+
     positive_counts = dict(
         max_flip=max_flip, buffer_size=buffer_size,
         minibatch_size=minibatch_size, periods_to_flush_target=periods_to_flush_target,
@@ -275,6 +475,7 @@ def train_double_dqn(
     nonnegative_counts = dict(
         num_initial_data=num_initial_data, num_data_per_period=num_data_per_period,
         num_steps_per_period=num_steps_per_period, num_total_periods=num_total_periods,
+        validation_lattice_num=validation_lattice_num, validate_every_step=validate_every_step,
     )
     for name, value in nonnegative_counts.items():
         if type(value) is not int or value < 0:
@@ -283,6 +484,10 @@ def train_double_dqn(
         raise ValueError("epsilon must be in (0, 1) for on-the-fly data collection")
     if not 0 <= gamma <= 1:
         raise ValueError("gamma must be in [0, 1]")
+    if not isinstance(save_every_period, int) or save_every_period < 0:
+        raise ValueError("save_every_period must be a nonnegative integer")
+    if validate_every_step and not validation_lattice_num:
+        raise ValueError("validation_lattice_num must be positive for validation")
     if num_total_periods and num_steps_per_period:
         if minibatch_size > min(buffer_size, num_initial_data + num_data_per_period):
             raise ValueError("the replay buffer must hold a full minibatch before the first update")
@@ -294,40 +499,121 @@ def train_double_dqn(
         node_feature_dim=max(1, higher_order_stability) + int(use_history),
         global_features_dim=int(use_history),
     )
-    for name, width in feature_widths.items():
-        if model_options.setdefault(name, width) != width:
-            raise ValueError(f"{name} must be {width} for the selected state features")
+    for name in feature_widths:
+        if name in model_options:
+            raise ValueError(f"Omit {name} from model_kwargs. The trainer infers it from the features.")
+    model_options.update(feature_widths)
+
+    if "seed" in lattice_kwargs:
+        raise ValueError("Omit seed from lattice_kwargs and use torch.manual_seed for reproducibility")
+    factory = get_lattice_factory(lattice_factory)
+    lattice_arguments = signature(factory).bind(**lattice_kwargs)
+    lattice_arguments.apply_defaults()
+    lattice_options = lattice_arguments.arguments
+    lattice_options.pop("seed", None)
+    episode_kwargs = dict(
+        max_flip=max_flip, random_init=random_init, higher_order_stability=higher_order_stability,
+        use_history=use_history,
+    )
+
+    train_dir = Path(train_dir)
+    train_dir.mkdir(parents=True, exist_ok=True)
+    config = dict(
+        lattice_factory=lattice_factory,
+        lattice_kwargs=dict(lattice_options, device=str(device)),
+        episode_kwargs=episode_kwargs,
+    )
+    ising_model_path = train_dir / "ising_model.json"
+    with TemporaryDirectory(dir=train_dir) as staging_dir:
+        staged = Path(staging_dir) / ising_model_path.name
+        staged.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+        staged.replace(ising_model_path)
 
     with torch.device("cpu"):
         online = SpinGlassQNetwork(**model_options).to(device)
     target = deepcopy(online).requires_grad_(False).eval()
-    optimizer = optimizer_factory(online.parameters(), **(optimizer_kwargs or {}))
+    optimizer = torch.optim.Adam(online.parameters(), **(optimizer_kwargs or {}))
+    validation_pool = []
+    if validate_every_step:
+        pool_kwargs = dict(lattice_options, device=next(online.parameters()).device)
+        validation_pool = [factory(**pool_kwargs) for _ in range(validation_lattice_num)]
     rollout_kwargs = dict(
-        lattice_factory=lattice_factory, lattice_kwargs=lattice_kwargs,
-        network=online,
-        max_flip=max_flip, random_init=random_init, higher_order_stability=higher_order_stability,
-        use_history=use_history,
+        lattice_factory=factory, lattice_kwargs=lattice_options, network=online, **episode_kwargs
     )
     replay: deque[Transition] = deque(maxlen=buffer_size)
     losses: list[float] = []
+    validation_losses: list[float] = []
+    val_loss = None
+    best_loss = float("inf")
+    best_checkpoint = None
 
-    # warmup
-    online.eval()
-    replay.extend(roll_out(**rollout_kwargs, num_data=num_initial_data, epsilon=2.0))
-    # train
-    for period in range(1, num_total_periods + 1):
-        # generate data
+    def make_checkpoint(period: int, val_loss: float | None) -> dict[str, Any]:
+        return {
+            "period": period,
+            "step": len(losses),
+            "validation_loss": val_loss,
+            "model_kwargs": model_options,
+            "model_state_dict": {
+                name: tensor.to("cpu", copy=True) for name, tensor in online.state_dict().items()
+            },
+        }
+
+    with SummaryWriter(log_dir=str(train_dir)) as writer:
+        # warmup
         online.eval()
-        replay.extend(roll_out(**rollout_kwargs, num_data=num_data_per_period, epsilon=epsilon))
-        online.train()
-        population = list(replay)
-        # optimization
-        for _ in range(num_steps_per_period):
-            losses.append(optimize_batch(
-                online=online, target=target, optimizer=optimizer,
-                transitions=random.sample(population, minibatch_size), gamma=gamma,
-            ))
-        if period % periods_to_flush_target == 0:
-            target.load_state_dict(online.state_dict())
+        replay.extend(roll_out(**rollout_kwargs, num_data=num_initial_data, epsilon=2.0))
+        # train
+        for period in range(1, num_total_periods + 1):
+            # generate data
+            online.eval()
+            replay.extend(roll_out(**rollout_kwargs, num_data=num_data_per_period, epsilon=epsilon))
+            online.train()
+            population = list(replay)
+            # optimize
+            for step in tqdm(
+                range(1, num_steps_per_period + 1),
+                desc=f"Training period {period}/{num_total_periods}", unit="step",
+            ):
+                # train
+                loss = optimize_batch(
+                    online=online, target=target, optimizer=optimizer,
+                    transitions=random.sample(population, minibatch_size), gamma=gamma,
+                )
+                losses.append(loss)
+                writer.add_scalar("train/loss", loss, len(losses))
+                # validation
+                val_loss = None
+                if validate_every_step and step % validate_every_step == 0:
+                    online.eval()
+                    validation_data = [
+                        transition
+                        for lattice in validation_pool
+                        for transition in evaluate(lattice=lattice, network=online, **episode_kwargs)
+                    ]
+                    val_loss = validation_loss(
+                        online=online, target=target, transitions=validation_data,
+                        minibatch_size=minibatch_size, gamma=gamma,
+                    )
+                    validation_losses.append(val_loss)
+                    writer.add_scalar("validation/loss", val_loss, len(losses))
+                    # maintain best checkpoint
+                    if val_loss < best_loss:
+                        best_loss = val_loss
+                        best_checkpoint = make_checkpoint(period, val_loss)
+                    online.train()
+            # flush target
+            if period % periods_to_flush_target == 0:
+                target.load_state_dict(online.state_dict())
+            # save checkpoint
+            if save_every_period and period % save_every_period == 0:
+                latest_checkpoint = make_checkpoint(period, val_loss)
+                _save_checkpoint(train_dir / "latest_checkpoint.pt", latest_checkpoint)
+                if validate_every_step:
+                    _save_checkpoint(train_dir / "best_checkpoint.pt", best_checkpoint or latest_checkpoint)
 
-    return TrainingResult(online, losses)
+        # save final
+        latest_checkpoint = make_checkpoint(num_total_periods, val_loss)
+        _save_checkpoint(train_dir / "latest_checkpoint.pt", latest_checkpoint)
+        _save_checkpoint(train_dir / "best_checkpoint.pt", best_checkpoint or latest_checkpoint)
+
+    return TrainingResult(online, losses, validation_losses)

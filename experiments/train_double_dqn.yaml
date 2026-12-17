@@ -1,0 +1,30 @@
+lattice_factory: Square2D
+lattice_kwargs:
+  size: 3
+  coupling_std: 1.0
+  PBC: true
+model_kwargs:
+  embedding_dim: 16
+  num_steps: 2
+  eps_norm: 0.000001
+max_flip: 12
+num_initial_data: 32
+num_data_per_period: 16
+buffer_size: 128
+minibatch_size: 8
+num_steps_per_period: 4
+periods_to_flush_target: 1
+num_total_periods: 2
+epsilon: 0.25
+train_dir: runs/example_double_dqn
+save_every_period: 1
+validation_lattice_num: 2
+validate_every_step: 2
+use_history: true
+higher_order_stability: 2
+random_init: true
+gamma: 1.0
+optimizer_kwargs:
+  lr: 0.001
+global_seed: 42
+device: cpu

@@ -39,9 +39,23 @@ Warm-up and each on-the-fly collection period call `roll_out` with a fixed explo
 Technical details:
 1. Create each lattice on the model's device, which defaults to CUDA. Store independent replay snapshots on CPU so later flips cannot change them. During a training update, move the sampled graphs and global features to the model's device.
 2. During evaluation, compare the lowest visited energy with the final energy to assess the stopping policy.
-3. For reproducible runs, call `random.seed(...)` and `torch.manual_seed(...)` before training and let training lattices use the global RNG. Pass a seed directly to a lattice constructor when creating a reproducible test instance.
+3. Pass `global_seed` to `train_double_dqn` to seed Python, NumPy, and PyTorch, including CUDA. Pass a seed directly to a lattice constructor when creating a reproducible test instance.
 
-Code: One module for Ising model handling, one module for Deep-Q learning.
+Launch a small training run from the checkout with the `IML_project` environment active.
+
+```bash
+python train_double_dqn.py examples/train_double_dqn.yaml
+```
+
+The example lists every trainer argument and runs on CPU. Set `device: cuda` to run on a CUDA GPU. Relative paths such as `train_dir` use the working directory.
+
+Pass `lattice_factory="Square2D"`, `"Square3D"`, or `"Kagome2D"` to `train_double_dqn`, and set the lattice size through `lattice_kwargs`. Before warm-up, the trainer records the lattice name, effective constructor arguments, and `episode_kwargs` (`max_flip`, `random_init`, `higher_order_stability`, and `use_history`) in `train_dir/ising_model.json`. The trainer infers `node_feature_dim` and `global_features_dim` from those settings. Omit both from the trainer's `model_kwargs`. Checkpoints include both widths in `model_kwargs` for reconstructing `SpinGlassQNetwork` directly.
+
+The trainer logs `train/loss` once per optimizer step and always writes `latest_checkpoint.pt` and `best_checkpoint.pt` at the end. `save_every_period` controls intermediate saves. Set it to `0` to save only at the end. If `train_dir` is `runs/experiment`, view the loss with `tensorboard --logdir runs/experiment`.
+
+Set `validate_every_step` to a positive interval to enable validation and supply a positive `validation_lattice_num` for the pool size. The trainer samples the pool once before warm-up and holds the bond couplings fixed. At each validation step, `evaluate` runs one greedy episode on every lattice in the pool. The trainer computes mean TD loss over all collected flips, including the final partial minibatch, and records `validation/loss` in TensorBoard and `TrainingResult.validation_losses`. If every episode stops immediately, the trainer records `inf`. The best checkpoint holds the model with the lowest finite validation loss so far, or the current model if no finite loss has been recorded.
+
+To score a fixed test set, call `validation_loss(online=model, transitions=test_transitions, minibatch_size=64)`. Pass `target=target_model` to use a separate network for the bootstrap values.
 
 ### Neural Network Architecture
 
