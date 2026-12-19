@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Export the arrays for selected report figures without rendering plots or training."""
+"""Export selected report plot data and optionally refresh the embedding comparison."""
 
 import argparse
 import json
 import sys
 from pathlib import Path
+from shutil import copyfile
 
 import numpy as np
 import yaml
+from matplotlib import rc_context, rcParamsDefault
 from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
 
 REPORT = Path(__file__).resolve().parent
@@ -16,8 +18,9 @@ sys.path.insert(0, str(ROOT))
 
 from experiments.plot_training import PLOT_METRICS, exponential_moving_average, get_plot_settings
 from make_stopping_threshold_figures import (
-    ADVANCED, COLORS, SCHEDULES, STYLES, energy_curve_data, evaluate_samples,
+    ADVANCED, COLORS, SCHEDULES, STYLES, energy_curve_data, evaluate_samples, plot_comparison,
 )
+from plot_comparison import STUDY_DIR, WIDTHS, load_histories, plot_comparison as plot_study_comparison
 
 
 def save_data(output, name, sources, **arrays):
@@ -48,10 +51,10 @@ def export_training(output):
         )
 
 
-def export_curves(output, cases, *, normalized=False):
+def export_curves(output, cases, *, best_so_far=True, normalized=False):
     curves = energy_curve_data(
         [(label, samples, scale) for _, label, samples, scale, _ in cases],
-        best_so_far=True, normalized=normalized,
+        best_so_far=best_so_far, normalized=normalized,
     )
     for case, curve, color, style in zip(cases, curves, COLORS, STYLES):
         name, _, samples, scale, sources = case
@@ -85,6 +88,44 @@ def export_stopping(output, history_path, saved):
     )
 
 
+def export_embedding(output_dir, *, refresh=False):
+    histories = {}
+    for width in WIDTHS:
+        path = STUDY_DIR / f"embedding_dim_{width}" / "energy_histories.json"
+        if refresh or not path.is_file():
+            print(f"Evaluating saved checkpoint for embedding width {width}", flush=True)
+        histories[width] = load_histories(width, use_saved=not refresh)
+
+    cases = []
+    for width, samples in histories.items():
+        name = f"embedding_dim_{width}"
+        case = STUDY_DIR / name
+        path = case / "energy_histories.json"
+        config_path = case / "test_policy.yaml"
+        config = yaml.safe_load(config_path.read_text())
+        if refresh:
+            seed = config["lattice_seed"]
+            saved = [{"lattice_seed": seed + i, "rl": rl, "greedy": greedy}
+                     for i, (rl, greedy) in enumerate(samples)]
+            path.write_text(json.dumps(saved) + "\n")
+        sources = (config_path, case / config["checkpoint"], case / config["ising_model"])
+        if path.is_file():
+            sources = (path, *sources)
+        cases.append((name, f"$d={width}$", samples, 1, sources))
+
+    export_curves(output_dir / "fig11a_embedding_width", cases)
+    export_curves(output_dir / "fig11b_embedding_width", cases, best_so_far=False)
+
+    if refresh:
+        defaults = {key: value for key, value in rcParamsDefault.items()
+                    if key.startswith("font.") or key == "text.usetex"}
+        with rc_context(defaults | {"pdf.fonttype": 42}):
+            plot_comparison([(label, samples, scale) for _, label, samples, scale, _ in cases], "embedding")
+        plot_study_comparison(histories)
+        for name in ("best_so_far_energy_difference.png", "current_energy_difference.png"):
+            copyfile(STUDY_DIR / name, REPORT / "figures/embedding" / name)
+
+
 def export(output_dir):
     export_training(output_dir / "fig03_training")
 
@@ -99,20 +140,17 @@ def export(output_dir):
             export_stopping(output_dir / "fig06_stopping", path, saved)
     export_curves(output_dir / "fig07_size_transfer", transfer, normalized=True)
 
-    for figure, study, prefix, values, symbol in (
-        ("fig09a_message_passing", "Num_layers", "num_layers", (2, 3, 5, 7), "K"),
-        ("fig11a_embedding_width", "Embed_dim", "embedding_dim", (8, 16, 32, 64, 96), "d"),
-    ):
-        cases = []
-        for value in values:
-            name = f"{prefix}_{value}"
-            case = ADVANCED / study / name
-            print(f"Evaluating saved checkpoint in {case.relative_to(ROOT)}", flush=True)
-            config_path = case / "test_policy.yaml"
-            config = yaml.safe_load(config_path.read_text())
-            sources = (config_path, case / config["checkpoint"], case / config["ising_model"])
-            cases.append((name, f"${symbol}={value}$", evaluate_samples(case), 1, sources))
-        export_curves(output_dir / figure, cases)
+    depth = []
+    for value in (2, 3, 5, 7):
+        name = f"num_layers_{value}"
+        case = ADVANCED / "Num_layers" / name
+        print(f"Evaluating saved checkpoint in {case.relative_to(ROOT)}", flush=True)
+        config_path = case / "test_policy.yaml"
+        config = yaml.safe_load(config_path.read_text())
+        sources = (config_path, case / config["checkpoint"], case / config["ising_model"])
+        depth.append((name, f"$K={value}$", evaluate_samples(case), 1, sources))
+    export_curves(output_dir / "fig09a_message_passing", depth)
+    export_embedding(output_dir)
 
     exploration = []
     for schedule in SCHEDULES:
@@ -126,8 +164,15 @@ def export(output_dir):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=REPORT / "data")
+    parser.add_argument(
+        "--refresh-embedding", action="store_true",
+        help="Only rerun the embedding checkpoints and replace their saved trajectories, exports and plots",
+    )
     args = parser.parse_args()
-    export(args.output_dir)
+    if args.refresh_embedding:
+        export_embedding(args.output_dir, refresh=True)
+    else:
+        export(args.output_dir)
     print(f"Saved plot data to {args.output_dir}")
 
 

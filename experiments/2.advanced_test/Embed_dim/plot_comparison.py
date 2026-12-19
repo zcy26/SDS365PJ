@@ -3,6 +3,7 @@
 
 import contextlib
 import io
+import json
 import sys
 from pathlib import Path
 
@@ -20,8 +21,12 @@ sys.path.insert(0, str(STUDY_DIR.parents[2]))
 from experiments.test_policy import evaluate_policy, rl_stopping_flip_95
 
 
-def load_histories(width: int) -> list:
+def load_histories(width: int, *, use_saved: bool = False) -> list:
     case_dir = STUDY_DIR / f"embedding_dim_{width}"
+    history_path = case_dir / "energy_histories.json"
+    if use_saved and history_path.is_file():
+        return [(sample["rl"], sample["greedy"]) for sample in json.loads(history_path.read_text())]
+
     config = yaml.safe_load((case_dir / "test_policy.yaml").read_text())
     num_samples = config.pop("num_samples", 1)
     options = {key: value for key, value in config.items()
@@ -47,11 +52,7 @@ def paired_differences(histories: list, num_points: int, *, best_so_far: bool) -
     return rl - greedy
 
 
-def main() -> None:
-    histories = {}
-    for width in WIDTHS:
-        print(f"Evaluating width {width}", flush=True)
-        histories[width] = load_histories(width)
+def plot_comparison(histories: dict, output_dir: Path = STUDY_DIR) -> None:
     # Hold each completed trajectory at its final energy on a shared flip axis.
     num_points = max(len(h) for samples in histories.values() for pair in samples for h in pair)
     flips = np.arange(num_points)
@@ -91,7 +92,15 @@ def main() -> None:
             axis.spines[["top", "right"]].set_visible(False)
             axis.legend(loc="upper right" if best_so_far else "lower left", fontsize=9,
                         title="95% RL ending flip")
-            figure.savefig(STUDY_DIR / filename, dpi=180)
+            figure.savefig(output_dir / filename, dpi=180)
+
+
+def main() -> None:
+    histories = {}
+    for width in WIDTHS:
+        print(f"Evaluating width {width}", flush=True)
+        histories[width] = load_histories(width)
+    plot_comparison(histories)
 
 
 if __name__ == "__main__":

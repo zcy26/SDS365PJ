@@ -10,7 +10,9 @@ from matplotlib import rc_context, rcParamsDefault
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 
-from make_exploration_figures import ADVANCED, COLORS, REPORT, SCHEDULES, STYLES, paired_differences
+from make_exploration_figures import (
+    ADVANCED, COLORS, REPORT, SCHEDULES, STYLES, WIDTHS, load_histories, paired_differences,
+)
 from experiments.test_policy import evaluate_policy, rl_stopping_flip_95
 
 
@@ -108,16 +110,14 @@ def main():
             exploration.append((label, samples, 1))
         plot_comparison(exploration, "exploration")
 
-        for folder, prefix, values, symbol, study in (
-            ("Num_layers", "num_layers", (2, 3, 5, 7), "K", "depth"),
-            ("Embed_dim", "embedding_dim", (8, 16, 32, 64, 96), "d", "embedding"),
-        ):
-            cases = []
-            for value in values:
-                print(f"Evaluating {prefix}={value}", flush=True)
-                cases.append((f"${symbol}={value}$",
-                              evaluate_samples(ADVANCED / folder / f"{prefix}_{value}"), 1))
-            plot_comparison(cases, study)
+        depth = []
+        for value in (2, 3, 5, 7):
+            print(f"Evaluating num_layers={value}", flush=True)
+            depth.append((f"$K={value}$", evaluate_samples(ADVANCED / "Num_layers" / f"num_layers_{value}"), 1))
+        plot_comparison(depth, "depth")
+
+        embedding = [(f"$d={width}$", load_histories(width, use_saved=True), 1) for width in WIDTHS]
+        plot_comparison(embedding, "embedding")
 
 
 if __name__ == "__main__":

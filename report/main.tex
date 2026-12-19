@@ -36,10 +36,8 @@ An immediate approach is to flip the spin that produces the largest energy
 reduction. Such a greedy rule is inexpensive and uses the exact local energy
 change, but it stops when every available flip raises the energy. A sequence
 that reaches a better state may instead require a temporarily unfavorable
-move. Deep reinforcement learning offers a way to learn the longer-term
-consequences of a flip from experience. Rather than predicting a ground-state
-configuration directly, an agent can construct a search trajectory through
-successive decisions, using energy changes as feedback.
+move. In deep reinforcement learning (RL), a policy learns the longer-term
+consequences of a flip from experience and uses energy changes as feedback.
 
 The graph structure of the physical system makes a graph neural network
 (GNN) a natural action-value model. Spins become nodes and interactions become
@@ -50,15 +48,13 @@ separate output parameter for each lattice site. This construction permits
 the network to process different graph sizes, although successful transfer
 between sizes remains an empirical question.
 
-Our approach is inspired by DIRAC, which uses deep reinforcement learning
-for spin-glass search~\cite{fan2023}. We develop a simplified signed
-message-passing encoder and train it with one-step Double DQN. The policy
+Our approach is inspired by DIRAC, which uses multi-step training and
+iterative search for spin glasses~\cite{fan2023}. We develop a simplified
+signed message-passing encoder and train it with one-step Double DQN. The policy
 combines a finite flip budget with an explicit zero-valued stopping action.
 History features describe which spins have been used and how far the episode
-has progressed. The present configuration allows each spin to be flipped at
-most once. These choices define our implementation rather than a complete
-reproduction of DIRAC's encoder, multi-step training, or iterative search
-procedures. We evaluate the lowest energy encountered along each trajectory
+has progressed. Each spin can be flipped at most once.
+We evaluate the lowest energy encountered along each trajectory
 and compare it with a deterministic greedy baseline on matched instances.
 We also examine the final state and trajectory length, since finding a good
 configuration and learning when to stop are distinct aspects of performance.
@@ -76,11 +72,10 @@ The zero-field Hamiltonian is
 \end{equation}
 Every undirected bond is counted once. Couplings are sampled independently
 from $\mathcal N(0,\sigma_J^2)$ at the start of an episode and remain fixed
-throughout its trajectory. The implementation supports square two-dimensional,
-simple cubic three-dimensional, and Kagome two-dimensional lattices, with
-open or periodic boundaries. For a periodic $L\times L$ square lattice with
-$L>2$, $N=L^2$ and $M=2L^2$. The baseline geometry and numerical settings
-are specified in Section~\ref{sec:baseline}.
+throughout its trajectory. The same formulation applies to square, simple
+cubic, and Kagome lattices with open or periodic boundaries. For a periodic
+$L\times L$ square lattice with $L>2$, $N=L^2$ and $M=2L^2$. The baseline
+geometry and numerical settings are specified in Section~\ref{sec:baseline}.
 
 Define the state-dependent signed bond feature and local stability by
 \begin{equation}
@@ -106,8 +101,7 @@ the distinction between fixed coupling signs and variable spin directions.
  both coupling signs and both spin directions; periodic wraparound bonds
  are omitted for clarity. (b) A loop with three positive bonds and one
  negative bond is frustrated. For the all-up assignment shown, the negative
- bond is unsatisfied; changing spins cannot satisfy all four bonds at once.
- These illustrations are explanatory examples, not experimental data.}
+ bond is unsatisfied. No spin assignment can satisfy all four bonds at once.}
  \label{fig:ising}
 \end{figure}
 
@@ -116,9 +110,8 @@ the distinction between fixed coupling signs and variable spin directions.
 At decision time $t$, the physical state is
 $s_t=(J,\bm\sigma_t,\mathbf C_t)$, where $C_i$ is the number of times
 spin $i$ has been flipped and $t=\sum_i C_i$. Counts start at zero.
-Initial spins may be all up or independent random signs; the current
-configuration uses random initialization. A spin action $a_t=i$ replaces
-$\sigma_i$ by $-\sigma_i$ and increments $C_i$. Its reward is
+We initialize the spins with independent random signs. A spin action $a_t=i$
+replaces $\sigma_i$ by $-\sigma_i$ and increments $C_i$. Its reward is
 \begin{equation}
  r_t=H_J(\bm\sigma_t)-H_J(\bm\sigma_{t+1})=-2\lambda_{i,t}.
  \label{eq:reward}
@@ -126,11 +119,9 @@ $\sigma_i$ by $-\sigma_i$ and increments $C_i$. Its reward is
 Thus an energy-decreasing move has positive reward. No ground-state labels
 are needed to generate the training signal.
 
-The episode has a maximum budget $T$. With the current
-\texttt{no\_regret} option enabled, the available spin actions are
-$\mathcal A_t=\{i:C_i=0\}$; otherwise all spins remain available.
-The term ``no regret'' names this action restriction, not a theoretical
-regret guarantee. The network estimates $Q_\theta(s_t,i)$ for every spin,
+Each episode has a budget of $T$ flips. The available spin actions are
+$\mathcal A_t=\{i:C_i=0\}$ because each spin can be flipped at most once.
+The network estimates $Q_\theta(s_t,i)$ for every spin,
 approximating the expected discounted sum of future rewards after that flip.
 Disallowed scores are masked before action selection. Stopping has
 fixed value $Q(s_t,\stopaction)=0$ and no trainable output. At evaluation,
@@ -182,8 +173,7 @@ The current node vector and graph-level feature are
 Here $p=3$ and the global feature width is $g=1$.
 The second moment equals $\sum_jJ_{ij}^2$, so it measures local coupling
 magnitudes and is independent of the instantaneous spin configuration.
-The code can also append higher power sums $\sum_j(-e_{ij})^q$ for
-$q\geq3$. Normalized counts provide spin-specific history, while $t/T$
+Normalized counts provide spin-specific history, while $t/T$
 records elapsed progress. Their interpretation depends on the chosen
 budget, which is therefore held fixed within a training configuration.
 
@@ -219,8 +209,8 @@ projections each contribute $d/2$ components. Signed edge weights allow
 positive and negative bonds to affect aggregation differently. The residual
 projection mixes the old embedding with its update; row normalization
 controls its magnitude, with a positive floor for zero or very small norms.
-All linear transformations are bias-free. By default, $W_2,W_3,W_4$ are
-shared across rounds; the implementation also supports independent weights.
+All linear transformations are bias-free. The matrices $W_2,W_3,W_4$ are
+shared across rounds in all experiments.
 
 Set $\mathbf z_i=\mathbf h_i^{(K)}$. The decoder forms a mean graph embedding
 and a shared state-action input,
@@ -309,8 +299,8 @@ from the online network at the end of every specified number of periods.
 Validation uses a fixed pool of couplings, distinct from the
 fresh episodes used for replay collection. At each evaluation the policy
 runs without exploration, and seeded resets reproduce each validation
-instance's initial spins. We record training TD loss, validation TD loss,
-and the mean final energy gain
+instance's initial spins. We record the temporal-difference (TD) loss on
+training and validation transitions, as well as the mean final energy gain
 \begin{equation}
  G_{\rm val}=\frac{1}{S_{\rm val}}\sum_{s=1}^{S_{\rm val}}
       \left[E_{s,0}-E_{s,\rm end}\right].
@@ -321,13 +311,11 @@ instances are fixed, but the transitions and bootstrap targets can change
 during training; this loss is not a fixed supervised test error. If the
 pool produces no flips, its TD loss is recorded as infinite.
 
-The default best-checkpoint criterion maximizes $G_{\rm val}$; selection
-by minimum validation TD loss is also supported. Both the best and latest
-weights are saved. Report curves can apply an exponential moving average
+We select the checkpoint with the highest $G_{\rm val}$. The smoothed
+training and validation curves use an exponential moving average
 $\widetilde x_1=x_1$ and
 $\widetilde x_k=\alpha\widetilde x_{k-1}+(1-\alpha)x_k$, with
-$0\leq\alpha<1$. Smoothing affects visualization only; raw measurements,
-optimization, and checkpoint selection are unchanged.
+$0\leq\alpha<1$. Smoothing is used only for plotting.
 
 \subsection{Matched-instance testing and trajectory diagnostics}
 
@@ -432,19 +420,17 @@ The policy can discover a favorable configuration and subsequently leave
 it, so final energy and best visited energy are retained as different
 quantities. Unless a small instance is independently checked by exact
 enumeration, a low observed energy is not evidence that the true ground
-state has been reached. The implementation provides enumeration for small
-instances, but the present configured baseline is greedy search.
+state has been reached.
 
 
-\FloatBarrier
+\clearpage
 \section{Baseline performance}
 \label{sec:baseline}
 
 \subsection{Experimental configuration}
 
-We take the current training configuration as the baseline for subsequent
-hyperparameter studies. Table~\ref{tab:settings} summarizes its settings.
-The system is a periodic $8\times8$ square lattice
+Table~\ref{tab:settings} gives the baseline training settings.
+We trained the baseline on a periodic $8\times8$ square lattice
 with 64 spins, Gaussian couplings of unit standard deviation, random initial
 spins, and at most one RL flip per spin. The GNN uses five tied
 message-passing rounds, width 64, three node features, and one global
@@ -486,13 +472,6 @@ instances are separate from the training validation pool.
   \bottomrule
  \end{tabular}
 \end{table}
-
-The figures in this section are snapshots of the generated plots in
-\nolinkurl{experiments/1.initial_test/}. Copies of the plots and both YAML
-configurations are retained under the report directory. Training numbers
-below come from the latest recorded run, whose terminal validation metrics
-agree with the latest saved checkpoint. No training or test search was
-rerun to construct this section.
 
 \subsection{Learning dynamics and checkpoint selection}
 
@@ -624,14 +603,6 @@ learned stopping rule.
  a small energy gap or exact ground-state recovery.}
  \label{fig:baseline-stopping}
 \end{figure}
-
-These results establish a reference for parameter studies, rather than a
-claim of ground-state certification or general superiority. They describe
-one training seed, five validation instances, and one set of 100 test
-instances at the training lattice size. The greedy baseline allows repeated
-flips, whereas RL does not, and computational time has not been matched.
-Subsequent studies should distinguish improvements in best visited energy,
-final energy, and reliability across independent training runs.
 
 \clearpage
 \section{Transfer across lattice sizes}
