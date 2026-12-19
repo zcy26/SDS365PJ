@@ -45,6 +45,13 @@ def get_plot_settings(config: dict) -> dict[str, tuple[int, float]]:
     return settings
 
 
+def exponential_moving_average(values: list[float], weight: float) -> list[float]:
+    smoothed = [values[0]]
+    for value in values[1:]:
+        smoothed.append(weight * smoothed[-1] + (1 - weight) * value)
+    return smoothed
+
+
 def plot_training_curves(config: dict, event_file: Path | None = None) -> None:
     """Save enabled curves from one TensorBoard event file, defaulting to the latest."""
     settings = get_plot_settings(config)
@@ -80,10 +87,7 @@ def plot_training_curves(config: dict, event_file: Path | None = None) -> None:
             values = [record.value for record in records]
             if smoothing > 0:
                 axis.plot(steps, values, color="#0072B2", alpha=0.2, linewidth=0.8, label="Raw data")
-                smoothed = [values[0]]
-                for value in values[1:]:
-                    smoothed.append(smoothing * smoothed[-1] + (1 - smoothing) * value)
-                values = smoothed
+                values = exponential_moving_average(values, smoothing)
             axis.plot(
                 steps, values,
                 color="#0072B2", linewidth=1.5, marker="o" if len(records) == 1 else None,

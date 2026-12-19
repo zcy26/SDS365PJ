@@ -31,20 +31,23 @@ def evaluate_samples(case_dir):
         ]
 
 
-def plot_curves(cases, output, *, best_so_far, normalized=False, legend_loc="upper right"):
+def energy_curve_data(cases, *, best_so_far, normalized=False):
+    """Yield the mean, band and stopping marker data for each plotted case."""
     common_points = max(len(history) for _, samples, _ in cases for pair in samples for history in pair)
-    figure = Figure(figsize=(7.5, 4.25), layout="constrained")
-    axis = figure.subplots()
-    for (label, samples, scale), color, style in zip(cases, COLORS, STYLES):
-        points = (
-            max(len(history) for pair in samples for history in pair)
-            if normalized else common_points
-        )
+    for label, samples, scale in cases:
+        points = max(len(history) for pair in samples for history in pair) if normalized else common_points
         x = np.arange(points) / scale
         differences = paired_differences(samples, points, best_so_far=best_so_far) / scale
         mean = differences.mean(axis=0)
         se = differences.std(axis=0, ddof=1) / np.sqrt(len(samples))
-        flip = rl_stopping_flip_95(samples)
+        yield label, x, mean, se, rl_stopping_flip_95(samples)
+
+
+def plot_curves(cases, output, *, best_so_far, normalized=False, legend_loc="upper right"):
+    curves = energy_curve_data(cases, best_so_far=best_so_far, normalized=normalized)
+    figure = Figure(figsize=(7.5, 4.25), layout="constrained")
+    axis = figure.subplots()
+    for (label, x, mean, se, flip), color, style in zip(curves, COLORS, STYLES):
         threshold = f"{x[flip]:.3f}" if normalized else str(flip)
         axis.fill_between(x, mean - se, mean + se, color=color, alpha=0.12, linewidth=0)
         axis.plot(
