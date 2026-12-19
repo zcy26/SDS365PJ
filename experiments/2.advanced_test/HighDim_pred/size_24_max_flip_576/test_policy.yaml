@@ -1,0 +1,24 @@
+checkpoint: ../baseline_checkpoint.ckpt
+ising_model: ../ising_model.json
+lattice_seed: 88
+num_samples: 100
+plot_mean_energy_difference: 1
+plot_best_so_far_difference: 1
+plot_scatter: 1
+plot_flip_times: 1
+plot_best_energy_distribution: 1
+device: cpu
+compare_with: greedy
+lattice_factory: null
+lattice_kwargs:
+  size: 24
+  coupling_std: null
+  PBC: null
+episode_kwargs:
+  max_flip: 576
+  random_init: null
+  higher_order_stability: null
+  use_history: null
+  no_regret: null
+  random_seed: null
+output: energy_history.png

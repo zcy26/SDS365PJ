@@ -1,0 +1,29 @@
+{
+  "checkpoint_sha256": "0e943eecc6d3d875750d92fb9542544e33952c4094d064670c2ec1afe18a7ede",
+  "checkpoint_period": 71,
+  "checkpoint_step": 3550,
+  "num_samples": 100,
+  "lattice_seed": 88,
+  "cases": [
+    {
+      "size": 8,
+      "max_flip": 64
+    },
+    {
+      "size": 12,
+      "max_flip": 144
+    },
+    {
+      "size": 16,
+      "max_flip": 256
+    },
+    {
+      "size": 20,
+      "max_flip": 400
+    },
+    {
+      "size": 24,
+      "max_flip": 576
+    }
+  ]
+}

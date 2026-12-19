@@ -37,6 +37,10 @@ train_dir: ./
 save_every_period: 1
 validation_lattice_num: 3
 validate_every_step: 25
+# Each plot: flag (0: skip, 1: plot), then EMA weight in [0, 1); 0 disables smoothing.
+plot_train_loss: 1 0.9
+plot_validation_loss: 1 0.5
+plot_validation_energy_gain: 1 0.2
 
 optimizer_kwargs:
   lr: 0.0003

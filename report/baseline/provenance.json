@@ -1,0 +1,13 @@
+{
+  "source_directory": "experiments/1.initial_test",
+  "training_event_file": "events.out.tfevents.1797634643.Luchangs-MacBook-Air.local.74704.0",
+  "test_checkpoint": "best_checkpoint.ckpt",
+  "best_checkpoint_period": 71,
+  "best_checkpoint_step": 3550,
+  "best_checkpoint_validation_loss": 0.8688299655914307,
+  "best_checkpoint_validation_energy_gain": 75.63707859218121,
+  "latest_checkpoint_step": 4000,
+  "latest_checkpoint_validation_loss": 0.4170040488243103,
+  "latest_checkpoint_validation_energy_gain": 74.87481178343296,
+  "note": "Plots and configurations copied as a report snapshot; no training or test evaluation rerun."
+}

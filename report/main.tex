@@ -1,0 +1,1041 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newcommand{\relu}{\operatorname{ReLU}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\stopaction}{\textsc{stop}}
+\setlength{\emergencystretch}{2em}
+\title{\LARGE Navigating Spin-Glass Energy Landscapes with Deep Reinforcement Learning}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+Spin glasses provide a setting in which simple local interactions produce a
+challenging global optimization problem. In the Edwards--Anderson model,
+binary spins interact through fixed, disordered couplings that may favor
+either alignment or opposition~\cite{edwards1975}. These preferences can
+conflict: on a loop containing an odd number of negative couplings, no spin
+assignment satisfies every bond. This frustration creates competing local
+constraints, so improving one interaction can worsen another. Searching for
+a ground state therefore requires reasoning about the configuration of the
+system as a whole, even though each interaction involves only two spins.
+
+An immediate approach is to flip the spin that produces the largest energy
+reduction. Such a greedy rule is inexpensive and uses the exact local energy
+change, but it stops when every available flip raises the energy. A sequence
+that reaches a better state may instead require a temporarily unfavorable
+move. Deep reinforcement learning offers a way to learn the longer-term
+consequences of a flip from experience. Rather than predicting a ground-state
+configuration directly, an agent can construct a search trajectory through
+successive decisions, using energy changes as feedback.
+
+The graph structure of the physical system makes a graph neural network
+(GNN) a natural action-value model. Spins become nodes and interactions become
+edges. Local message passing combines information from neighboring spins,
+while graph-level pooling supplies context shared by all candidate actions.
+The same learned transformations are applied at every node, avoiding a
+separate output parameter for each lattice site. This construction permits
+the network to process different graph sizes, although successful transfer
+between sizes remains an empirical question.
+
+Our approach is inspired by DIRAC, which uses deep reinforcement learning
+for spin-glass search~\cite{fan2023}. We develop a simplified signed
+message-passing encoder and train it with one-step Double DQN. The policy
+combines a finite flip budget with an explicit zero-valued stopping action.
+History features describe which spins have been used and how far the episode
+has progressed. The present configuration allows each spin to be flipped at
+most once. These choices define our implementation rather than a complete
+reproduction of DIRAC's encoder, multi-step training, or iterative search
+procedures. We evaluate the lowest energy encountered along each trajectory
+and compare it with a deterministic greedy baseline on matched instances.
+We also examine the final state and trajectory length, since finding a good
+configuration and learning when to stop are distinct aspects of performance.
+
+\section{Methods}
+
+\subsection{Spin-glass model and local energy changes}
+
+Let $G=(V,E)$ be an undirected graph with $N=|V|$ spins and $M=|E|$ bonds.
+The zero-field Hamiltonian is
+\begin{equation}
+ H_J(\bm\sigma)=-\sum_{\langle i,j\rangle\in E}J_{ij}\sigma_i\sigma_j,
+ \qquad \sigma_i\in\{-1,+1\}.
+ \label{eq:hamiltonian}
+\end{equation}
+Every undirected bond is counted once. Couplings are sampled independently
+from $\mathcal N(0,\sigma_J^2)$ at the start of an episode and remain fixed
+throughout its trajectory. The implementation supports square two-dimensional,
+simple cubic three-dimensional, and Kagome two-dimensional lattices, with
+open or periodic boundaries. For a periodic $L\times L$ square lattice with
+$L>2$, $N=L^2$ and $M=2L^2$. The baseline geometry and numerical settings
+are specified in Section~\ref{sec:baseline}.
+
+Define the state-dependent signed bond feature and local stability by
+\begin{equation}
+ e_{ij}=J_{ij}\sigma_i\sigma_j,
+ \qquad \lambda_i=\sum_{j\in\mathcal N(i)}e_{ij}.
+ \label{eq:stability}
+\end{equation}
+A positive $e_{ij}$ denotes a satisfied bond, since its contribution to
+Eq.~\eqref{eq:hamiltonian} is $-e_{ij}$. Flipping spin $i$ reverses the
+sign of every incident $e_{ij}$ and changes the energy by
+\begin{equation}
+ \Delta H_i=H_J(\bm\sigma^{(i)})-H_J(\bm\sigma)=2\lambda_i,
+ \label{eq:delta}
+\end{equation}
+where $\bm\sigma^{(i)}$ differs from $\bm\sigma$ only at site $i$.
+The couplings themselves do not change. Figure~\ref{fig:ising} illustrates
+the distinction between fixed coupling signs and variable spin directions.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\linewidth]{figures/ising_schematic.pdf}
+ \caption{Schematic physical system. (a) A local square-lattice patch with
+ both coupling signs and both spin directions; periodic wraparound bonds
+ are omitted for clarity. (b) A loop with three positive bonds and one
+ negative bond is frustrated. For the all-up assignment shown, the negative
+ bond is unsatisfied; changing spins cannot satisfy all four bonds at once.
+ These illustrations are explanatory examples, not experimental data.}
+ \label{fig:ising}
+\end{figure}
+
+\subsection{Sequential decision process and stopping rule}
+
+At decision time $t$, the physical state is
+$s_t=(J,\bm\sigma_t,\mathbf C_t)$, where $C_i$ is the number of times
+spin $i$ has been flipped and $t=\sum_i C_i$. Counts start at zero.
+Initial spins may be all up or independent random signs; the current
+configuration uses random initialization. A spin action $a_t=i$ replaces
+$\sigma_i$ by $-\sigma_i$ and increments $C_i$. Its reward is
+\begin{equation}
+ r_t=H_J(\bm\sigma_t)-H_J(\bm\sigma_{t+1})=-2\lambda_{i,t}.
+ \label{eq:reward}
+\end{equation}
+Thus an energy-decreasing move has positive reward. No ground-state labels
+are needed to generate the training signal.
+
+The episode has a maximum budget $T$. With the current
+\texttt{no\_regret} option enabled, the available spin actions are
+$\mathcal A_t=\{i:C_i=0\}$; otherwise all spins remain available.
+The term ``no regret'' names this action restriction, not a theoretical
+regret guarantee. The network estimates $Q_\theta(s_t,i)$ for every spin,
+approximating the expected discounted sum of future rewards after that flip.
+Disallowed scores are masked before action selection. Stopping has
+fixed value $Q(s_t,\stopaction)=0$ and no trainable output. At evaluation,
+the action is
+\begin{equation}
+ a_t=
+ \begin{cases}
+ \stopaction,&\mathcal A_t=\varnothing\ \text{or}\
+       \max_{i\in\mathcal A_t}Q_\theta(s_t,i)<0,\\
+ \argmax_{i\in\mathcal A_t}Q_\theta(s_t,i),&\text{otherwise}.
+ \end{cases}
+ \label{eq:policy}
+\end{equation}
+A spin tied with zero is therefore selected rather than stopped.
+The episode also ends when its budget is exhausted; with no repeated
+flips it lasts at most $\min(T,N)$ flips.
+
+For an episode of $\tau$ flips and discount factor $\gamma=1$, the return
+telescopes:
+\begin{equation}
+ \sum_{t=0}^{\tau-1}r_t
+ =H_J(\bm\sigma_0)-H_J(\bm\sigma_\tau).
+ \label{eq:return}
+\end{equation}
+Consequently, the learning objective rewards final energy reduction.
+It does not directly optimize the best intermediate energy. In particular,
+flipping every spin once produces the globally inverted initial state,
+which has the same energy in this zero-field model. Effective stopping
+matters when complete once-per-spin trajectories would otherwise undo
+their net energy gain.
+
+\subsection{Graph features and episode history}
+
+Each physical bond is represented by two directed computational edges with
+the same scalar feature $e_{ij}=e_{ji}$. This permits messages in both
+directions without double-counting the physical energy. With $p$ node
+features, the graph inputs have shapes $N\times p$ for node attributes,
+$2\times2M$ for directed endpoints, and $2M\times1$ for edge attributes.
+The first node feature is always $\lambda_i$.
+
+The current node vector and graph-level feature are
+\begin{equation}
+ \mathbf v_i=
+ \begin{bmatrix}\lambda_i & q_i^{(2)} & C_i/T\end{bmatrix}^{\!\top},
+ \qquad q_i^{(2)}=\sum_{j\in\mathcal N(i)}(-e_{ij})^2,
+ \qquad \mathbf f=(t/T).
+ \label{eq:features}
+\end{equation}
+Here $p=3$ and the global feature width is $g=1$.
+The second moment equals $\sum_jJ_{ij}^2$, so it measures local coupling
+magnitudes and is independent of the instantaneous spin configuration.
+The code can also append higher power sums $\sum_j(-e_{ij})^q$ for
+$q\geq3$. Normalized counts provide spin-specific history, while $t/T$
+records elapsed progress. Their interpretation depends on the chosen
+budget, which is therefore held fixed within a training configuration.
+
+Snapshots are constructed independently of later flips. During learning,
+PyTorch Geometric batches several graphs as disconnected components:
+message passing and mean pooling are performed separately within each
+component, preserving the correspondence between spins and their scores.
+
+\subsection{Signed message-passing Q-network}
+
+The encoder maps every node to a $d$-dimensional embedding. Its initial
+projection is
+\begin{equation}
+ \mathbf h_i^{(0)}=\relu(W_1\mathbf v_i),
+ \qquad W_1\in\mathbb R^{d\times p}.
+\end{equation}
+For each round $k=1,\ldots,K$, it computes
+\begin{align}
+ \mathbf m_i^{(k)}
+   &=\sum_{j\in\mathcal N(i)}e_{ij}\mathbf h_j^{(k-1)},\\
+ \widetilde{\mathbf h}_i^{(k)}
+   &=\relu\!\left([W_2\mathbf m_i^{(k)},\,W_3\mathbf h_i^{(k-1)}]\right),\\
+ \overline{\mathbf h}_i^{(k)}
+   &=W_4[\mathbf h_i^{(k-1)},\,\widetilde{\mathbf h}_i^{(k)}],\\
+ \mathbf h_i^{(k)}
+   &=\frac{\overline{\mathbf h}_i^{(k)}}
+    {\max(\|\overline{\mathbf h}_i^{(k)}\|_2,\epsilon_{\rm norm})}.
+ \label{eq:encoder}
+\end{align}
+Brackets denote concatenation. The matrices $W_2,W_3$ have shape
+$(d/2)\times d$, and $W_4$ has shape $d\times2d$. Neighbor and self
+projections each contribute $d/2$ components. Signed edge weights allow
+positive and negative bonds to affect aggregation differently. The residual
+projection mixes the old embedding with its update; row normalization
+controls its magnitude, with a positive floor for zero or very small norms.
+All linear transformations are bias-free. By default, $W_2,W_3,W_4$ are
+shared across rounds; the implementation also supports independent weights.
+
+Set $\mathbf z_i=\mathbf h_i^{(K)}$. The decoder forms a mean graph embedding
+and a shared state-action input,
+\begin{equation}
+ \mathbf z_s=\frac1N\sum_i\mathbf z_i,
+ \qquad \mathbf u_i=[\mathbf z_s,\mathbf z_i,\mathbf f],
+\end{equation}
+then predicts
+\begin{equation}
+ Q_\theta(s,i)=W_7\relu\!\left(W_6\relu(W_5\mathbf u_i)\right).
+ \label{eq:decoder}
+\end{equation}
+The decoder widths are $(2d+g)\to d\to d/2\to1$. Its final layer is linear,
+allowing either sign of Q-value. Global history enters the decoder after
+message passing. The network returns one score per node in a single forward
+pass; the stopping decision is applied outside the network.
+
+With tied weights, the parameter count is
+$P=\tfrac{11}{2}d^2+d(p+g)+d/2$. The reference setting $d=64$, $K=5$,
+$p=3$, and $g=1$ therefore contains 22,816 trainable parameters.
+Figure~\ref{fig:pipeline} summarizes inference and training.
+
+\begin{figure}[!t]
+ \centering
+ \includegraphics[width=\linewidth]{figures/learning_pipeline.pdf}
+ \caption{Implemented learning pipeline. (a) Dynamic graph features pass
+ through signed message-passing rounds, followed by mean pooling and a
+ shared decoder. Available-spin scores are compared with the fixed STOP
+ value of zero. (b) Training alternates fresh episode collection and updates
+ from CPU replay. The online network selects the next action for a target,
+ while a periodically synchronized target network evaluates that action.}
+ \label{fig:pipeline}
+\end{figure}
+
+\subsection{Replay collection and Double DQN optimization}
+
+Training begins with a replay warm-up of uniformly random allowed spin
+flips. Each new episode samples fresh couplings and resets its initial
+spins. Subsequently, each training period collects a fixed number of flip
+transitions using an $\epsilon$-greedy policy: with probability $\epsilon$,
+a uniformly random allowed spin is selected; otherwise
+Eq.~\eqref{eq:policy} is used. Random exploration selects flips, not STOP.
+The exploration probability stays fixed within a collection period and
+decreases linearly across periods until reaching its final value.
+
+Replay contains tuples $(s,a,r,s',d_{\rm term})$, where $d_{\rm term}$ marks
+budget or available-spin exhaustion after a flip. STOP ends collection for
+that episode without adding a separate replay tuple. If the collection
+quota interrupts an episode before actual termination, its last stored
+transition remains nonterminal. Old entries are discarded when the replay
+capacity is exceeded. Graph snapshots reside on CPU and sampled minibatches
+are moved to the network device for optimization.
+
+We use one-step Double DQN~\cite{vanhasselt2016}, with online parameters
+$\theta$ and fixed target parameters $\bar\theta$ between synchronization
+events. For a nonterminal successor state with available actions, let
+\begin{equation}
+ i_* = \argmax_{i\in\mathcal A(s')}Q_\theta(s',i).
+\end{equation}
+The target for a replay transition is
+\begin{equation}
+ y=
+ \begin{cases}
+ r+\gamma Q_{\bar\theta}(s',i_*),
+   &d_{\rm term}=0,\ \mathcal A(s')\ne\varnothing,
+      \ Q_\theta(s',i_*)\geq0,\\
+ r,&\text{otherwise}.
+ \end{cases}
+ \label{eq:target}
+\end{equation}
+The online network selects whether to continue and which spin to use; the
+target network evaluates that selected spin. In particular, the target
+network's score is not independently maximized or clipped at zero.
+Terminal successors and online-selected STOP contribute no bootstrap term.
+The minibatch loss is
+\begin{equation}
+ \mathcal L(\theta)=\frac{1}{B}\sum_{b=1}^{B}
+       \left[Q_\theta(s_b,a_b)-y_b\right]^2.
+\end{equation}
+Targets are detached from differentiation. Adam updates the online network,
+with each gradient component clipped to $[-1,1]$. Target weights are copied
+from the online network at the end of every specified number of periods.
+
+\subsection{Training monitoring and checkpoint selection}
+
+Validation uses a fixed pool of couplings, distinct from the
+fresh episodes used for replay collection. At each evaluation the policy
+runs without exploration, and seeded resets reproduce each validation
+instance's initial spins. We record training TD loss, validation TD loss,
+and the mean final energy gain
+\begin{equation}
+ G_{\rm val}=\frac{1}{S_{\rm val}}\sum_{s=1}^{S_{\rm val}}
+      \left[E_{s,0}-E_{s,\rm end}\right].
+\end{equation}
+Validation TD loss is computed on the policy's newly generated validation
+transitions, using the current target network. Thus the validation
+instances are fixed, but the transitions and bootstrap targets can change
+during training; this loss is not a fixed supervised test error. If the
+pool produces no flips, its TD loss is recorded as infinite.
+
+The default best-checkpoint criterion maximizes $G_{\rm val}$; selection
+by minimum validation TD loss is also supported. Both the best and latest
+weights are saved. Report curves can apply an exponential moving average
+$\widetilde x_1=x_1$ and
+$\widetilde x_k=\alpha\widetilde x_{k-1}+(1-\alpha)x_k$, with
+$0\leq\alpha<1$. Smoothing affects visualization only; raw measurements,
+optimization, and checkpoint selection are unchanged.
+
+\subsection{Matched-instance testing and trajectory diagnostics}
+
+Testing evaluates multiple seeded instances under one configuration.
+For every instance, RL and greedy receive identical couplings and initial
+spins. The greedy baseline selects the spin with minimum local stability
+and continues while that minimum is nonpositive. It therefore accepts
+zero-energy flips and stops when every spin has positive stability, or
+when its flip budget is exhausted. It permits repeated flips even when
+the RL policy uses the once-per-spin restriction; this difference in action
+constraints is part of the present comparison.
+
+\paragraph{From individual trajectories to the mean curves.}
+Let $E^m_s(k)$ be the energy after $k$ actual flips for method
+$m\in\{\mathrm{RL},\mathrm{greedy}\}$ on instance $s$, and let
+$\tau_s^m$ be that method's ending flip. Flip zero denotes the initial
+state. For a plotted flip index $t$, define
+\begin{align}
+ E^{m,\mathrm{cur}}_s(t)
+ &= E^m_s\bigl(\min(t,\tau_s^m)\bigr), \label{eq:current-energy}\\
+ E^{m,\mathrm{best}}_s(t)
+ &= \min_{0\leq k\leq\min(t,\tau_s^m)} E^m_s(k). \label{eq:best}
+\end{align}
+The current energy is the energy of the configuration visited at $t$,
+or the final configuration if the trajectory has already ended. The
+best-so-far energy is the lowest energy visited by then, including
+the initial state. After a trajectory ends, both quantities stay
+constant: current energy holds the ending value, and best-so-far
+energy holds the lowest visited value.
+
+For each metric $q\in\{\mathrm{cur},\mathrm{best}\}$, we first subtract
+greedy from RL \emph{within each instance}, then average the paired
+differences across all $S$ instances:
+\begin{equation}
+ D_s^q(t)=E_s^{\mathrm{RL},q}(t)-E_s^{\mathrm{greedy},q}(t),
+ \qquad
+ \overline D^q(t)=\frac{1}{S}\sum_{s=1}^{S}D_s^q(t).
+ \label{eq:paired-energy-difference}
+\end{equation}
+\textbf{Every point uses all $S$ instances, including those on which both
+methods have already stopped.} Each such instance contributes a
+constant difference at later steps. Negative values of $\overline D^q$
+favor RL. For $S>1$, shaded bands show $\pm1$ standard error of the
+paired mean at each flip:
+\begin{equation}
+ \operatorname{SE}_q(t)=\sqrt{
+  \frac{\sum_{s=1}^{S}[D_s^q(t)-\overline D^q(t)]^2}{S(S-1)}}.
+\end{equation}
+This band measures the uncertainty in the mean across test instances.
+
+\paragraph{Common horizontal axis in the overlays.}
+The depth, embedding-width, and exploration overlays use the same
+flip range for \emph{all} settings in each figure. If $a$ indexes
+settings, the last displayed flip is
+\begin{equation}
+ t_{\mathrm{plot}}=\max_{a,s,m}\tau_{a,s}^{m}.
+ \label{eq:common-horizon}
+\end{equation}
+\textbf{A single trajectory reaching flip 64 extends every curve in that
+overlay to flip 64.} For example, even if 99 of 100 RL runs and all greedy
+runs ended by flip 32, the remaining RL run can set the endpoint at 64.
+The other 99 instances still contribute their fixed differences to the
+mean. Curves for other settings also extend to 64, even if all their
+trajectories ended by flip 32. A single-setting figure uses the maximum
+over its instances and two methods. The lattice-size transfer figure
+uses a separate maximum for each size, then divides both axes by $N$.
+
+\paragraph{When 95\% of RL runs have ended.}
+The circle on each energy curve marks $t_{95}$, the first flip by which
+at least 95\% of RL trajectories for that setting have ended. For 100
+test instances, sort the RL ending flips and take the 95th value. Ties at
+that flip can bring the total above 95. Episodes that reach the flip
+limit count as ended at that flip. The circle's horizontal position and
+legend value give the threshold in the units of the horizontal axis. Its
+height is the same paired energy mean shown by the rest of that curve.
+Both energy metrics use the same $t_{95}$ for a given setting and average
+all 100 pairs on either side of it. Up to five RL trajectories can still
+be active after the circle, and greedy can still contribute changes.
+
+\paragraph{How to interpret a late tail.}
+The displayed endpoint is a maximum. Typical stopping behavior is better
+described by the distribution of actual ending flips or the count of
+instances that reach the limit. A rise in the current-energy difference
+after all greedy trajectories end means that the remaining RL flips
+have, in aggregate, increased the RL energy on those still-active
+instances. The best-so-far curve can stay flat through the same interval
+if the extra moves discover no new minima. Before greedy has finished,
+the best-so-far \emph{difference} can increase or decrease because the
+two running minima can improve at different rates.
+
+At trajectory end, we also compare each instance's two best energies in a
+scatter plot and summarize their differences in a histogram. Differences
+with absolute magnitude at most $10^{-5}$ count as ties when reporting
+win/tie/loss percentages. Stopping diagnostics compare the first flip
+attaining the RL minimum with the number of flips at trajectory end.
+The latter includes learned STOP, budget exhaustion, and exhaustion of
+available spins. The mean ratio of these two flip counts excludes zero-flip
+episodes, for which the ratio is undefined.
+
+These measures separate low-energy search quality from stopping quality.
+The policy can discover a favorable configuration and subsequently leave
+it, so final energy and best visited energy are retained as different
+quantities. Unless a small instance is independently checked by exact
+enumeration, a low observed energy is not evidence that the true ground
+state has been reached. The implementation provides enumeration for small
+instances, but the present configured baseline is greedy search.
+
+
+\FloatBarrier
+\section{Baseline performance}
+\label{sec:baseline}
+
+\subsection{Experimental configuration}
+
+We take the current training configuration as the baseline for subsequent
+hyperparameter studies. Table~\ref{tab:settings} summarizes its settings.
+The system is a periodic $8\times8$ square lattice
+with 64 spins, Gaussian couplings of unit standard deviation, random initial
+spins, and at most one RL flip per spin. The GNN uses five tied
+message-passing rounds, width 64, three node features, and one global
+history feature. It has 22,816 trainable parameters. Python, NumPy, and
+PyTorch use global seed 42; training runs on CPU.
+
+The training budget is 80 periods of 50 optimizer steps, for 4,000 updates.
+Each period collects 200 new transitions after the initial warm-up of
+1,000 transitions. Five fixed validation instances are evaluated twice per
+period, giving 160 validation measurements. Test evaluation uses the best
+checkpoint selected by mean final validation energy gain. It comprises
+100 matched instances with consecutive coupling seeds 88--187, the same
+$8\times8$ geometry, and a 64-flip budget. Random initial spins are seeded
+from the corresponding instance seed for both RL and greedy. These test
+instances are separate from the training validation pool.
+
+\begin{table}[htbp]
+ \centering
+ \small
+ \caption{Baseline configuration. A period contains a collection phase
+ followed by optimizer steps; these are not full passes over replay.}
+ \label{tab:settings}
+ \begin{tabular}{@{}lr@{}}
+  \toprule
+  Setting & Value\\
+  \midrule
+  Periodic square lattice; Gaussian coupling standard deviation & $8\times8$; $1$\\
+  Random initial spins; at most one flip per spin & Enabled\\
+  Flip budget $T$; discount $\gamma$ & $64$; $1$\\
+  Embedding width $d$; message-passing rounds $K$ & $64$; $5$\\
+  Tied message-passing weights; normalization floor & Enabled; $10^{-6}$\\
+  Initial replay flips; new flips per period & $1{,}000$; $200$\\
+  Replay capacity; minibatch size $B$ & $5{,}000$; $64$\\
+  Training periods; optimizer steps per period & $80$; $50$\\
+  Initial/final $\epsilon$; final annealing period & $0.25/0.10$; $60$\\
+  Adam learning rate; target synchronization interval & $3\times10^{-4}$; $5$ periods\\
+  Validation instances; validation interval & $5$; $25$ steps within each period\\
+  Global seed & $42$\\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+The figures in this section are snapshots of the generated plots in
+\nolinkurl{experiments/1.initial_test/}. Copies of the plots and both YAML
+configurations are retained under the report directory. Training numbers
+below come from the latest recorded run, whose terminal validation metrics
+agree with the latest saved checkpoint. No training or test search was
+rerun to construct this section.
+
+\subsection{Learning dynamics and checkpoint selection}
+
+Figure~\ref{fig:baseline-training} shows the recorded learning curves.
+Raw training TD loss decreases from 13.03 at the first update to 0.806 at
+update 4,000. Validation TD loss decreases from 10.67 at the first evaluation
+(update 25) to 0.417 at the end. Both curves fluctuate substantially early
+in training and become more stable later. Periodic target synchronization
+and the evolving replay distribution make monotonic loss reduction
+unnecessary; the curves alone do not identify which mechanism causes any
+particular fluctuation.
+
+The mean final validation energy gain increases from 66.97 at its first
+measurement to 74.87 at the end, with pronounced early drops. Later
+measurements remain near the upper end of the observed range. The best
+checkpoint occurs at period 71, update 3,550, with a mean gain of 75.64 and
+validation TD loss of 0.869. Although the final checkpoint has lower TD
+loss, its energy gain is slightly smaller. This illustrates why checkpoint
+selection uses search performance rather than TD loss alone.
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{subfigure}{0.49\linewidth}
+  \includegraphics[width=\linewidth]{figures/baseline/train_loss.png}
+  \caption{Training TD loss.}
+ \end{subfigure}\hfill
+ \begin{subfigure}{0.49\linewidth}
+  \includegraphics[width=\linewidth]{figures/baseline/validation_loss.png}
+  \caption{Validation TD loss.}
+ \end{subfigure}
+ \medskip
+ \begin{subfigure}{0.82\linewidth}
+  \includegraphics[width=\linewidth]{figures/baseline/validation_energy_gain.png}
+  \caption{Mean final validation energy gain.}
+ \end{subfigure}
+ \caption{Baseline training over 4,000 optimizer updates. Faint curves are
+ raw values; darker curves are exponential moving averages with weights
+ 0.9, 0.5, and 0.2 for training loss, validation loss, and validation energy
+ gain, respectively. Smoothing is for visualization only. Validation uses
+ five fixed instances, and the plotted gain concerns final rather than
+ best-so-far energy.}
+ \label{fig:baseline-training}
+\end{figure}
+
+\subsection{Energy improvement relative to greedy search}
+
+Figure~\ref{fig:baseline-trajectories} compares the methods across flips.
+Both methods start from identical configurations, so their initial
+paired difference is zero. Greedy initially obtains lower energies on
+average: the best-so-far difference is positive over the early part of the
+search. Around flip 15--16, the curve crosses zero and RL obtains the
+advantage. The final plotted mean best-so-far difference is approximately
+$-4.6$ energy units per instance. Thus the learned policy achieves a lower best visited
+energy on average even though greedy improves more quickly initially.
+These comparisons use flip counts, not wall-clock time.
+
+The difference curve need not be monotonic. Each method's running minimum
+is nonincreasing, but the difference can rise when greedy improves faster
+and fall when RL improves faster. Stopped trajectories are extended with
+their final energies when aligning samples. Shaded regions show one
+standard error of the paired sample differences, as defined in the methods.
+They do not quantify variability across training seeds.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=0.88\linewidth]{figures/baseline/best_so_far_difference_stopping.pdf}
+ \caption{Baseline best-so-far RL minus greedy energy difference averaged
+ across 100 matched test instances. Each method retains its lowest energy
+ found up to each flip, including the initial state. Negative values favor
+ RL. The shaded band indicates $\pm1$ standard error. The circle marks
+ $t_{95}=29$, the first flip by which at least 95\% of RL runs had ended.}
+ \label{fig:baseline-trajectories}
+\end{figure}
+
+The advantage also holds on a majority of individual instances
+(Figure~\ref{fig:baseline-instances}). At trajectory end, RL finds a lower
+best energy on 81 of 100 instances and a higher best energy on 19;
+there are no ties under the absolute tolerance of $10^{-5}$. The scatter
+plot places most points below the equal-energy diagonal, while the
+histogram shows that the difference is usually negative. Positive
+histogram values identify instances where greedy remains better, so the
+mean improvement should not be interpreted as uniform dominance.
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{subfigure}{0.49\linewidth}
+  \includegraphics[width=\linewidth]{figures/baseline/energy_history_scatter.png}
+  \caption{Best energies for matched instances.}
+ \end{subfigure}\hfill
+ \begin{subfigure}{0.49\linewidth}
+  \includegraphics[width=\linewidth]{figures/baseline/energy_history_best_energy_distribution.png}
+  \caption{Distribution of paired differences.}
+ \end{subfigure}
+ \caption{Instance-level comparison for the baseline test set. Each point
+ in (a) compares best greedy energy (horizontal axis) with best RL energy
+ (vertical axis); points below the diagonal favor RL. Panel (b) summarizes
+ the same differences and reports an 81\% win rate, with ties defined by
+ an absolute energy difference no greater than $10^{-5}$.}
+ \label{fig:baseline-instances}
+\end{figure}
+
+\subsection{Stopping behavior and scope of the baseline}
+
+Figure~\ref{fig:baseline-stopping} compares the first flip reaching the
+RL minimum with the trajectory's ending flip. Many points lie on the
+diagonal, indicating that the trajectory ends when its minimum is first
+reached. Points above the diagonal indicate additional flips after that
+minimum. The mean per-instance ratio $t_{\min}/t_{\rm end}$ is 0.963,
+showing that minima are typically first reached near the endpoint.
+This ratio measures timing, not the amount of energy lost afterward, and
+does not by itself establish that the policy ends at its best energy.
+Coincident points may represent multiple test instances.
+
+The circle in Figure~\ref{fig:baseline-trajectories} falls at flip 29,
+when 97 RL trajectories had ended because several tied at that flip.
+All RL runs ended by flip 31, and the last greedy run ended at flip 32,
+which sets the curve endpoint. The RL runs all ended before either the
+64-flip budget or the once-per-spin limit, so their endings reflect the
+learned stopping rule.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=0.8\linewidth]{figures/baseline/energy_history_flip_times.png}
+ \caption{Baseline stopping diagnostic over 100 test instances. The
+ horizontal coordinate is the first minimum-energy flip, including flip
+ zero for the initial state; the vertical coordinate is the trajectory
+ end. The annotation reports the mean of per-instance ratios, excluding
+ zero-flip episodes if any. A ratio close to one does not by itself imply
+ a small energy gap or exact ground-state recovery.}
+ \label{fig:baseline-stopping}
+\end{figure}
+
+These results establish a reference for parameter studies, rather than a
+claim of ground-state certification or general superiority. They describe
+one training seed, five validation instances, and one set of 100 test
+instances at the training lattice size. The greedy baseline allows repeated
+flips, whereas RL does not, and computational time has not been matched.
+Subsequent studies should distinguish improvements in best visited energy,
+final energy, and reliability across independent training runs.
+
+\clearpage
+\section{Transfer across lattice sizes}
+\label{sec:size-transfer}
+
+We applied the checkpoint trained on the $8\times8$ lattice at update
+3,550 to periodic square lattices with side lengths $L=8,12,16,20,24$.
+Each size uses 100 test instances with seeds 88--187 and a flip budget
+of $T=N=L^2$. RL and greedy start from the same couplings and spins within
+each instance. Reusing seeds across sizes shares parts of the generated
+random arrays, so the size comparisons should be read as descriptive.
+The $24\times24$ lattice contains nine times as many spins as the
+training lattice.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=\linewidth]{figures/transfer/normalized_curves_stopping.pdf}
+ \caption{Transfer of the learned policy across five lattice sizes.
+ The horizontal axis is the number of flips performed divided by the
+ number of spins, $t/N$. The vertical axis is the paired mean difference
+ between the best RL and greedy energies reached by flip $t$, divided
+ by $N$. Negative values favor RL. Each band shows one standard error
+ of the mean over the 100 test instances at that size. Each circle
+ marks $t_{95}/N$, the first point by which at least 95\% of RL runs
+ at that size had ended.}
+ \label{fig:size-transfer}
+\end{figure}
+
+The normalized curves have similar shapes (Figure~\ref{fig:size-transfer}).
+Greedy leads early, and RL overtakes it after roughly $0.21$--$0.25$
+flips per spin. After both methods finish, the mean best-energy
+differences per spin are $-0.073$, $-0.079$, $-0.075$, $-0.067$, and
+$-0.076$ in order of increasing size. The learned policy preserves a
+similar advantage per spin across the tested range, with some variation
+and no monotonic trend. This comparison measures search progress at the
+same normalized flip count.
+
+\subsection{Per-instance energies and stopping}
+
+The top row of Figure~\ref{fig:transfer-instances} compares best energies
+for individual instances. RL finds a lower best energy on $97$, $100$,
+$99$, and $100$ of the 100 instances at $L=12,16,20,24$, respectively,
+compared with $81$ at the training size. The larger lattices show more
+consistent wins on these test sets, alongside the similar mean advantage
+per spin in Figure~\ref{fig:size-transfer}.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=\linewidth]{figures/transfer/instance_panels.pdf}
+ \caption{Instance-level results for $L=12,16,20,24$, from left to right.
+ Each point represents one test instance, and multiple instances may
+ share a point. Top row: the horizontal axis is the lowest total energy
+ reached by greedy and the vertical axis is the lowest total energy
+ reached by RL. Points below the diagonal favor RL. Bottom row: the
+ horizontal axis is the flip at which RL first reaches its lowest energy,
+ $t_{\min}$, and the vertical axis is the flip at which the RL trajectory
+ ends, $t_{\mathrm{end}}$. Points on the diagonal mark coincident times,
+ while points above it indicate additional flips after the first minimum.
+ Axis ranges vary by lattice size.}
+ \label{fig:transfer-instances}
+\end{figure}
+
+\clearpage
+The 95\% RL ending point rises from 29 to 215 flips as
+$L$ increases from 8 to 24. The circles in Figure~\ref{fig:size-transfer}
+show that the same point moves earlier in flips per spin, from 0.453 to
+0.373 (0.403, 0.383, and 0.380 at the intermediate sizes).
+The policy therefore uses more flips in absolute terms and a smaller
+share of its one-flip-per-spin budget on the larger lattices.
+
+Across the four larger sizes, the mean per-instance ratio
+$t_{\min}/t_{\mathrm{end}}$ ranges from $0.977$ to $0.992$. The minimum
+typically occurs late in the trajectory, although $24$--$38$ instances
+per size continue beyond the first minimum. The longest RL trajectories
+at each of the four sizes end after $61$, $101$, $154$, and $220$ flips,
+respectively, well before their budgets. These endpoints therefore
+reflect the policy's stopping rule. The timing ratio describes when RL
+first reaches its own best state and is complementary to the energy
+comparison against greedy.
+
+\clearpage
+\section{Effect of message-passing depth}
+\label{sec:depth}
+
+We trained separate models with $K=2,3,5,7$ message-passing rounds,
+holding the other training settings in Table~\ref{tab:settings} fixed.
+With tied message-passing weights, all four models have 22,816 trainable
+parameters. We selected each checkpoint by mean final validation energy
+gain and evaluated it on the same 100 test instances on the $8\times8$ lattice.
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{subfigure}{0.56\linewidth}
+  \includegraphics[width=\linewidth]{figures/depth/best_so_far_difference_stopping.pdf}
+  \caption{Lowest energies reached by each flip.}
+ \end{subfigure}
+ \par\medskip
+ \begin{subfigure}{0.56\linewidth}
+  \includegraphics[width=\linewidth]{figures/depth/current_difference_stopping.pdf}
+  \caption{Energies of the configurations at each flip.}
+ \end{subfigure}
+ \caption{Mean paired energy differences for the four network depths.
+ The horizontal axis counts spin flips, starting at zero for the initial
+ state. The vertical axis shows RL energy minus greedy energy, averaged
+ over 100 matched instances. Negative values favor RL. Shading shows
+ $\pm1$ standard error across instances. \textbf{All four curves run
+ through flip 64} because one two-layer trajectory reaches that limit.
+ At every flip, all 100 instances contribute to each curve. Trajectories
+ that have ended keep their final current and best energies
+ (Eqs.~\ref{eq:current-energy}--\ref{eq:common-horizon}). Each circle
+ marks the first flip by which at least 95\% of RL runs at that depth
+ had ended.}
+ \label{fig:depth-curves}
+\end{figure}
+
+Figure~\ref{fig:depth-curves} shows a substantial improvement between
+two and three rounds. At the end of the comparison, the mean best-energy
+differences for $K=2,3,5,7$ are $0.01$, $-3.42$, $-4.65$, and $-4.36$,
+respectively. The seven-round policy gains an advantage over greedy
+earlier than the five-round policy, while the five-round policy reaches
+the lowest mean best energy by the end. The corresponding final
+current-energy differences are $1.07$, $-2.37$, $-4.21$, and $-2.25$.
+The five-round policy therefore leads on both endpoint means in this run.
+
+\clearpage
+\subsection{Per-instance outcomes and stopping}
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=0.95\linewidth]{figures/depth/instance_panels.pdf}
+ \caption{Test outcomes by message-passing depth, with 2, 3, 5, and 7
+ rounds from left to right. Top row: the horizontal axis shows the lowest
+ energy RL visits minus the lowest energy greedy visits in the same
+ instance. The vertical axis counts instances in each bin. Values left
+ of zero favor RL. Bottom row: the horizontal axis is the first flip
+ when RL reaches its minimum, $t_{\min}$, and the vertical axis is the
+ ending flip, $t_{\mathrm{end}}$. A point above the diagonal indicates
+ that RL continued after first reaching its minimum. The ending flip can
+ reflect the learned stopping rule or the 64-flip limit. Points can overlap.}
+ \label{fig:depth-instances}
+\end{figure}
+
+The histograms in Figure~\ref{fig:depth-instances} show that the gain
+from additional rounds occurs across many instances. Using the absolute
+tie tolerance of $10^{-5}$, the win, tie, and loss counts are
+$42/2/56$, $77/1/22$, $81/0/19$, and $80/5/15$ for $K=2,3,5,7$.
+The five- and seven-round networks win a similar number of instances.
+The seven-round network also has fewer losses and a wider range of
+observed energy differences.
+
+The circles in Figure~\ref{fig:depth-curves} fall at flips 28, 30, 29,
+and 34 for $K=2,3,5,7$. The two-round model crosses the 95\% threshold
+earliest, yet a single run reaches the 64-flip limit and sets the
+shared plot endpoint. The seven-round model crosses the threshold
+latest and continues after its first minimum on 65 instances, compared
+with 20 for five rounds. The average ending energy is 2.11 units above
+the seven-round policy's own minimum, compared with 0.44 units for
+five rounds. This gap helps explain the stronger ending-energy
+advantage of the five-round model.
+
+The seven-round checkpoint achieved the highest mean final validation
+energy gain ($76.78$ versus $75.64$ for five rounds). The test curves
+favor five rounds by both endpoint averages. These rankings describe
+one training seed per depth and the fixed validation and test pools.
+
+\clearpage
+\section{Effect of embedding width}
+\label{sec:embedding-width}
+
+We varied the node embedding width $d\in\{8,16,32,64,96\}$ while holding
+the other training settings in Table~\ref{tab:settings} fixed, including
+five tied message-passing rounds and 4,000 optimizer updates. The models
+have 388, 1,480, 5,776, 22,816, and 51,120 trainable parameters,
+respectively. Each checkpoint was selected by mean final validation
+energy gain and evaluated on the same 100 matched test instances.
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{subfigure}{0.56\linewidth}
+  \includegraphics[width=\linewidth]{figures/embedding/best_so_far_difference_stopping.pdf}
+  \caption{Lowest energy reached by each flip.}
+ \end{subfigure}
+ \par\medskip
+ \begin{subfigure}{0.56\linewidth}
+  \includegraphics[width=\linewidth]{figures/embedding/current_difference_stopping.pdf}
+  \caption{Energy of the configuration at each flip.}
+ \end{subfigure}
+ \caption{Energy comparisons across embedding widths. The horizontal
+ axis counts spin flips, including flip zero for the initial state. The
+ vertical axis shows the mean paired energy difference (RL minus
+ greedy) across 100 instances. Negative values favor RL. Bands show
+ $\pm1$ standard error across instances. Two RL trajectories at width
+ 16 reach 64 flips, so \textbf{all five curves extend to flip 64}.
+ All 100 instances remain in each mean. Each ended trajectory holds its
+ ending energy on the current curve and its lowest visited energy on the
+ best-so-far curve (Eqs.~\ref{eq:current-energy}--\ref{eq:common-horizon}).
+ Each circle marks the first flip by which at least 95\% of RL runs
+ at that width had ended.}
+ \label{fig:embedding-curves}
+\end{figure}
+
+In Figure~\ref{fig:embedding-curves}, all five models find lower energy
+than greedy on average at some point. The final mean best-so-far
+differences for $d=8,16,32,64,96$ are $-1.67$, $-3.29$, $-2.04$,
+$-4.65$, and $-3.61$, respectively. Width 64 achieves the lowest mean
+best energy and the lowest mean ending energy among the widths tested.
+Its ending energy is $4.21$ units below greedy on average, compared
+with $3.16$ units for width 96.
+
+\clearpage
+\subsection{Training and validation loss}
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=\linewidth]{figures/embedding/loss_panels.pdf}
+ \caption{Training loss (top row) and validation loss (bottom row) for
+ embedding widths $d=8,16,32,64,96$ from left to right. The horizontal
+ axis is the optimizer step. The vertical axis is mean squared
+ temporal-difference error, computed on training minibatches or on
+ transitions from validation rollouts. All panels share the same
+ scales. Faint traces show logged losses. Solid lines show exponential
+ moving averages with weights 0.9 for training and 0.5 for validation.}
+ \label{fig:embedding-loss}
+\end{figure}
+
+Both late losses decrease with increasing width in
+Figure~\ref{fig:embedding-loss}. Over the final 500 optimizer updates,
+the mean training losses are $23.96$, $7.19$, $2.42$, $0.89$, and $0.84$.
+The means of the 20 validation observations in that window are $16.53$,
+$3.44$, $1.47$, $0.66$, and $0.45$, in the same width order. Width 8
+shows a late rise in both curves. At width 16, the curves rise and
+recover, with lower validation loss over the final interval. At widths
+32, 64, and 96, both losses decline overall in the latter part of training.
+
+The lowest late training and validation losses occur at width 96, while the strongest
+mean test performance occurs at width 64. Width 16 illustrates a
+different distinction: it finds a best energy $3.29$ units below greedy
+on average, then finishes $2.69$ units above greedy. The difference
+between these two comparisons corresponds to a mean RL ending energy
+about six units above its own best visited energy. This behavior makes
+both test curves relevant when comparing search and stopping.
+
+The training traces summarize the full runs, and the test curves use
+the selected checkpoints. Checkpoint selection uses five validation
+lattices drawn after model initialization. Different widths consume
+different numbers of random draws during initialization, so validation
+pools differ despite the common global seed. The matched test set
+supports direct comparisons for this sweep, with one training run per
+width. Training loss scores replay minibatches and validation loss
+scores policy-generated transitions. This difference in sampled states
+and actions affects the gap between the losses.
+
+\clearpage
+\subsection{Per-instance stopping by width}
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=\linewidth]{figures/embedding/stopping.pdf}
+ \caption{RL minimum and ending flips for widths $d=8,16,32,64,96$ from
+ left to right. Each marker represents one test instance. The horizontal
+ axis shows the first flip that reaches the trajectory minimum, and the
+ vertical axis shows the actual ending flip. The trajectory ends when the
+ stopping rule fires or the flip limit is reached. Points above the
+ diagonal indicate further flips after the first minimum. Overlapping
+ markers can represent multiple instances.}
+ \label{fig:embedding-stopping}
+\end{figure}
+
+RL continued past its first minimum on 69, 63, 68, 20, and 16 of the
+100 instances at widths 8, 16, 32, 64, and 96, respectively
+(Figure~\ref{fig:embedding-stopping}). Width 16 ran past flip 32 on 24
+instances. Two reached the 64-flip limit, and its mean ending energy was
+5.99 units above its own minimum. At widths 64 and 96, the respective
+mean gaps were 0.44 and 0.45 units. In Figure~\ref{fig:embedding-curves},
+width 16 also has the latest 95\% ending flip, at 42. The other widths
+reach that threshold between flips 27 and 32. The late endings at width
+16 help explain why its current-energy curve keeps rising while its
+best-so-far curve stays nearly flat.
+
+\clearpage
+\section{Effect of exploration}
+\label{sec:exploration}
+
+We compared five training schedules for the probability $\epsilon$ of
+choosing a random action. Three schedules decayed from 1, 0.5, or 0.25
+to 0.1. Two held $\epsilon$ fixed at 0.1 or 0. Each run first collected
+1,000 random warm-up transitions, including the run with
+$\epsilon=0$ throughout training after warm-up. The sweep used one
+training run per schedule, a common seed of 42, and 10 validation lattices
+per run. All selected checkpoints were evaluated with exploration
+disabled on the same 100 matched test instances. Both policies started
+from the same configuration on each instance and had a 64-flip budget.
+
+\begin{table}[!htbp]
+ \centering
+ \caption{Exploration schedules and test outcomes. Energy columns show
+ mean paired RL-minus-greedy differences after both policies have ended.
+ Wins count instances with a lower best visited energy under RL.}
+ \label{tab:exploration}
+ \begin{tabular}{lrrr}
+  \toprule
+  Training schedule & Best energy & Ending energy & RL wins \\
+  \midrule
+  $1 \to 0.1$    & $-0.65$ & $+0.18$ & 51 \\
+  $0.5 \to 0.1$  & $-2.93$ & $-1.39$ & 72 \\
+  $0.25 \to 0.1$ & $-4.09$ & $+2.62$ & 84 \\
+  $0.1 \to 0.1$  & $-5.49$ & $-5.05$ & 94 \\
+  $0 \to 0$      & $-5.41$ & $-2.21$ & 86 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+Constant $\epsilon=0.1$ had the lowest mean best and ending energies
+and the most wins in this sweep. The $\epsilon=0$ schedule reached a
+similar mean best energy, within 0.08 energy units, and its mean ending
+energy was 2.83 units higher than that of the constant-$0.1$ schedule.
+The ranking describes the selected checkpoints from one training run
+per schedule.
+
+\clearpage
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=0.73\linewidth]{figures/exploration/best_so_far_difference_stopping.pdf}
+ \caption{Mean best-so-far energy difference across exploration schedules.
+ The horizontal axis counts flips and the vertical axis shows the mean
+ paired difference in lowest energies visited by that flip
+ (RL minus greedy). Negative values favor RL. Bands show $\pm1$ standard
+ error across 100 instances. After a trajectory ends, its minimum is
+ carried forward through the common endpoint of 64 flips. Each circle
+ marks the first flip by which at least 95\% of RL runs under that
+ exploration schedule had ended.}
+ \label{fig:exploration-best}
+\end{figure}
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=0.73\linewidth]{figures/exploration/current_difference_stopping.pdf}
+ \caption{Mean current-energy difference across exploration schedules.
+ The horizontal axis counts flips and the vertical axis shows the
+ mean paired difference in configuration energies at that flip
+ (RL minus greedy). Bands show $\pm1$ standard error across 100
+ instances. After a trajectory ends, its last energy is carried
+ forward. All five curves extend to flip 64 because at least one
+ trajectory reaches the limit. Every mean includes all 100 pairs,
+ including pairs for which both policies have ended. The circles mark
+ the same 95\% RL ending flips as in Figure~\ref{fig:exploration-best}.}
+ \label{fig:exploration-current}
+\end{figure}
+
+\clearpage
+\subsection{Per-instance stopping by exploration schedule}
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=\linewidth]{figures/exploration/stopping.pdf}
+ \caption{RL minimum and ending flips for the five exploration schedules.
+ Each point represents one test instance. The horizontal axis shows the
+ first flip that reaches the trajectory minimum, and the vertical axis
+ shows the actual ending flip, including runs that reach the 64-flip
+ limit. Points above the diagonal continued after first reaching their
+ minimum. Markers can overlap.}
+ \label{fig:exploration-stopping}
+\end{figure}
+
+Median ending flips were 24--27 across the five schedules, while the
+circles span flips 27--64. Constant $\epsilon=0.1$ reaches the 95\%
+threshold at flip 27, and every RL trajectory ends by flip 30. Both
+mean curves still extend to the shared endpoint at 64. For
+$0.25\to0.1$, six trajectories reach the limit
+(Figure~\ref{fig:exploration-stopping}). Only 94 had ended by flip 63,
+so this schedule's marker lands at 64. The budget determines that
+threshold, even though most of the runs end much earlier.
+
+The $0.25\to0.1$ schedule shows how to read the flat and changing tails
+in Figures~\ref{fig:exploration-best} and \ref{fig:exploration-current}.
+By flip 32, all greedy trajectories and 85 RL trajectories had ended,
+so 85 of the 100 paired differences were already fixed for both
+metrics. The best-so-far mean stays at $-4.09$ from flip 32 onward.
+Over the same interval, the current-energy mean goes from $-2.07$ to
+$+2.62$. The remaining RL flips changed the configurations visited
+without improving the recorded minima. On average, RL ended 6.71
+energy units above its own minimum for this schedule, compared with
+0.44 units for constant $\epsilon=0.1$.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{edwards1975}
+S.~F. Edwards and P.~W. Anderson.
+Theory of spin glasses.
+\emph{Journal of Physics F: Metal Physics}, 5:965--974, 1975.
+\href{https://doi.org/10.1088/0305-4608/5/5/017}{doi:10.1088/0305-4608/5/5/017}.
+
+\bibitem{fan2023}
+C. Fan, M. Shen, Z. Nussinov, Z. Liu, Y. Sun, and Y.-Y. Liu.
+Searching for spin glass ground states through deep reinforcement learning.
+\emph{Nature Communications}, 14:725, 2023.
+\href{https://doi.org/10.1038/s41467-023-36363-w}{doi:10.1038/s41467-023-36363-w}.
+
+\bibitem{vanhasselt2016}
+H. van Hasselt, A. Guez, and D. Silver.
+Deep reinforcement learning with Double Q-learning.
+\emph{Proceedings of the AAAI Conference on Artificial Intelligence},
+30(1), 2016.
+\href{https://arxiv.org/abs/1509.06461}{arXiv:1509.06461}.
+\end{thebibliography}
+
+\end{document}

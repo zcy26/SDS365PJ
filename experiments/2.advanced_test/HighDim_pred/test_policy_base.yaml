@@ -1,0 +1,28 @@
+# Paths are relative to the working directory. Launch from experiments/1.initial_test.
+checkpoint: best_checkpoint.ckpt
+ising_model: ising_model.json
+lattice_seed: 88
+num_samples: 100  # Uses consecutive lattice seeds starting at lattice_seed.
+plot_mean_energy_difference: 1  # 1: plot mean current RL energy minus greedy energy; 0: skip.
+plot_best_so_far_difference: 1  # 1: plot mean ±1 standard error; 0: skip.
+plot_scatter: 1  # 1: plot best RL energy versus best greedy energy; 0: skip.
+plot_flip_times: 1  # 1: plot first minimum-energy flip versus trajectory end (STOP or limit); 0: skip.
+plot_best_energy_distribution: 1  # 1: histogram of best RL energy minus best greedy energy; 0: skip.
+device: cpu  # Device for both the model and the lattice.
+compare_with: greedy  # Use exact for small lattices or greedy for a flip-by-flip baseline.
+
+# Set an override to null to inherit its value from ising_model.json.
+lattice_factory: null
+lattice_kwargs:
+  size: 8
+  coupling_std: null
+  PBC: null
+episode_kwargs:
+  max_flip: 64
+  random_init: null
+  higher_order_stability: null
+  use_history: null
+  no_regret: null
+  random_seed: null  # Seeds initial spins. Defaults to lattice_seed when absent from JSON.
+
+output: energy_history.png

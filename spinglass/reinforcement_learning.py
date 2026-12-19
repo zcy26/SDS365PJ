@@ -293,8 +293,8 @@ def roll_out(
         raise ValueError("num_data must be a nonnegative integer")
     if type(max_flip) is not int or max_flip <= 0:
         raise ValueError("max_flip must be a positive integer")
-    if not epsilon > 0:
-        raise ValueError("epsilon must be positive when collecting flips")
+    if not epsilon >= 0:
+        raise ValueError("epsilon must be nonnegative when collecting flips")
     if "seed" in lattice_kwargs:
         raise ValueError("Omit seed from lattice_kwargs and use torch.manual_seed for reproducibility")
 
@@ -304,6 +304,7 @@ def roll_out(
         higher_order_stability=higher_order_stability, use_history=use_history,
         max_flip=max_flip, no_regret=no_regret,
     )
+    empty_episodes = 0
     with tqdm(total=num_data, desc="Collecting rollout flips", unit="flip", leave=False) as progress:
         while len(transitions) < num_data:
             lattice = lattice_factory(**lattice_options)
@@ -315,8 +316,13 @@ def roll_out(
             for num_flips in range(1, num_steps + 1):
                 action = select_action(network=network, state=state, epsilon=epsilon)
                 if action is None:
+                    if epsilon == 0 and num_flips == 1:
+                        empty_episodes += 1
+                        if empty_episodes == 1000:
+                            raise RuntimeError("Greedy rollout stopped immediately on 1,000 consecutive lattices")
                     break
 
+                empty_episodes = 0
                 reward = -lattice.flip(action).item()
                 next_state = lattice.snapshot_to_data(**snapshot_kwargs)
                 transitions.append(
@@ -446,11 +452,10 @@ def train_double_dqn(
     num_total_periods : int
         Number of data collection and optimization periods.
     epsilon_init : float
-        Initial probability of choosing a random flip. Must lie strictly
-        between zero and one.
+        Initial probability of choosing a random flip, in [0, 1].
     epsilon_final : float
         Probability of choosing a random flip from the end of annealing onward.
-        Must lie strictly between zero and one.
+        Must lie in [0, 1].
     train_dir : str or pathlib.Path
         Output directory for the Ising model JSON, TensorBoard events, and
         checkpoint. The trainer creates the directory as needed.
@@ -535,8 +540,8 @@ def train_double_dqn(
         if type(value) is not int or value < 0:
             raise ValueError(f"{name} must be a nonnegative integer")
     for name, value in (("epsilon_init", epsilon_init), ("epsilon_final", epsilon_final)):
-        if not 0 < value < 1:
-            raise ValueError(f"{name} must be in (0, 1) for on-the-fly data collection")
+        if not 0 <= value <= 1:
+            raise ValueError(f"{name} must be in [0, 1] for on-the-fly data collection")
     if not 0 <= gamma <= 1:
         raise ValueError("gamma must be in [0, 1]")
     if not isinstance(save_every_period, int) or save_every_period < 0:

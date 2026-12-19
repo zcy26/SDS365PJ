@@ -1,0 +1,16 @@
+{
+  "lattice_factory": "Square2D",
+  "lattice_kwargs": {
+    "size": 8,
+    "coupling_std": 1.0,
+    "PBC": true,
+    "device": "cpu"
+  },
+  "episode_kwargs": {
+    "max_flip": 64,
+    "random_init": true,
+    "higher_order_stability": 2,
+    "use_history": true,
+    "no_regret": true
+  }
+}

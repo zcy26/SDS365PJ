@@ -7,6 +7,8 @@ dependencies:
   - python=3.11
   - pip
   - numpy
+  # Avoid a second OpenMP runtime alongside pip PyTorch on macOS.
+  - libopenblas=*=*pthreads*
   - scipy
   - matplotlib
   - networkx
@@ -14,6 +16,7 @@ dependencies:
   - h5py
   - pyyaml
   - tensorboard
+  - tectonic=0.17.0
   - pip:
       # - --extra-index-url https://download.pytorch.org/whl/cu132  # For Chengyan's GPU
       # - torch==2.15.0+cu132  # cu132 is for Chengyan's GPU

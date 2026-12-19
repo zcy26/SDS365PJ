@@ -1,0 +1,2006 @@
+/Users/luchangniu/miniforge3/envs/IML_project/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Collecting rollout flips:   0%|          | 0/1000 [00:00<?, ?flip/s]Collecting rollout flips:  70%|██████▉   | 699/1000 [00:00<00:00, 6987.69flip/s]                                                                                Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 1/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 1/80:  14%|█▍        | 7/50 [00:00<00:00, 62.19step/s]Training period 1/80:  28%|██▊       | 14/50 [00:00<00:00, 66.22step/s]Training period 1/80:  42%|████▏     | 21/50 [00:00<00:00, 66.58step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 1/80:  56%|█████▌    | 28/50 [00:00<00:00, 49.40step/s]Training period 1/80:  70%|███████   | 35/50 [00:00<00:00, 54.91step/s]Training period 1/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.64step/s]Training period 1/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.76step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 1/80: 100%|██████████| 50/50 [00:00<00:00, 54.74step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 2/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 2/80:  14%|█▍        | 7/50 [00:00<00:00, 66.99step/s]Training period 2/80:  28%|██▊       | 14/50 [00:00<00:00, 67.46step/s]Training period 2/80:  42%|████▏     | 21/50 [00:00<00:00, 67.93step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 2/80:  56%|█████▌    | 28/50 [00:00<00:00, 47.92step/s]Training period 2/80:  70%|███████   | 35/50 [00:00<00:00, 53.61step/s]Training period 2/80:  84%|████████▍ | 42/50 [00:00<00:00, 57.46step/s]Training period 2/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.53step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 2/80: 100%|██████████| 50/50 [00:00<00:00, 54.23step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 3/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 3/80:  14%|█▍        | 7/50 [00:00<00:00, 68.02step/s]Training period 3/80:  28%|██▊       | 14/50 [00:00<00:00, 67.52step/s]Training period 3/80:  42%|████▏     | 21/50 [00:00<00:00, 67.63step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 3/80:  56%|█████▌    | 28/50 [00:00<00:00, 52.30step/s]Training period 3/80:  70%|███████   | 35/50 [00:00<00:00, 55.39step/s]Training period 3/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.54step/s]Training period 3/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.52step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 3/80: 100%|██████████| 50/50 [00:00<00:00, 55.99step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 4/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 4/80:  14%|█▍        | 7/50 [00:00<00:00, 66.78step/s]Training period 4/80:  28%|██▊       | 14/50 [00:00<00:00, 67.59step/s]Training period 4/80:  42%|████▏     | 21/50 [00:00<00:00, 68.40step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 4/80:  56%|█████▌    | 28/50 [00:00<00:00, 54.92step/s]Training period 4/80:  70%|███████   | 35/50 [00:00<00:00, 58.34step/s]Training period 4/80:  84%|████████▍ | 42/50 [00:00<00:00, 61.31step/s]Training period 4/80:  98%|█████████▊| 49/50 [00:00<00:00, 63.34step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 4/80: 100%|██████████| 50/50 [00:00<00:00, 57.38step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 5/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 5/80:  14%|█▍        | 7/50 [00:00<00:00, 66.43step/s]Training period 5/80:  28%|██▊       | 14/50 [00:00<00:00, 67.28step/s]Training period 5/80:  42%|████▏     | 21/50 [00:00<00:00, 67.50step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 5/80:  56%|█████▌    | 28/50 [00:00<00:00, 52.93step/s]Training period 5/80:  70%|███████   | 35/50 [00:00<00:00, 57.03step/s]Training period 5/80:  84%|████████▍ | 42/50 [00:00<00:00, 59.98step/s]Training period 5/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.84step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 5/80: 100%|██████████| 50/50 [00:00<00:00, 56.02step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 6/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 6/80:  14%|█▍        | 7/50 [00:00<00:00, 66.41step/s]Training period 6/80:  28%|██▊       | 14/50 [00:00<00:00, 67.36step/s]Training period 6/80:  42%|████▏     | 21/50 [00:00<00:00, 66.75step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/5 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 6/80:  56%|█████▌    | 28/50 [00:00<00:00, 34.67step/s]Training period 6/80:  70%|███████   | 35/50 [00:00<00:00, 41.72step/s]Training period 6/80:  84%|████████▍ | 42/50 [00:00<00:00, 48.00step/s]Training period 6/80:  98%|█████████▊| 49/50 [00:00<00:00, 52.96step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/5 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 6/80: 100%|██████████| 50/50 [00:01<00:00, 41.80step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 7/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 7/80:  14%|█▍        | 7/50 [00:00<00:00, 68.40step/s]Training period 7/80:  28%|██▊       | 14/50 [00:00<00:00, 68.96step/s]Training period 7/80:  42%|████▏     | 21/50 [00:00<00:00, 69.09step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/5 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 7/80:  56%|█████▌    | 28/50 [00:00<00:00, 40.58step/s]Training period 7/80:  70%|███████   | 35/50 [00:00<00:00, 47.75step/s]Training period 7/80:  84%|████████▍ | 42/50 [00:00<00:00, 53.08step/s]Training period 7/80:  98%|█████████▊| 49/50 [00:00<00:00, 57.28step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/4 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 7/80: 100%|██████████| 50/50 [00:01<00:00, 46.96step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 8/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 8/80:  14%|█▍        | 7/50 [00:00<00:00, 68.29step/s]Training period 8/80:  28%|██▊       | 14/50 [00:00<00:00, 69.04step/s]Training period 8/80:  42%|████▏     | 21/50 [00:00<00:00, 68.84step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/4 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 8/80:  56%|█████▌    | 28/50 [00:00<00:00, 41.12step/s]Training period 8/80:  70%|███████   | 35/50 [00:00<00:00, 47.97step/s]Training period 8/80:  84%|████████▍ | 42/50 [00:00<00:00, 52.97step/s]Training period 8/80:  98%|█████████▊| 49/50 [00:00<00:00, 56.86step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 8/80: 100%|██████████| 50/50 [00:01<00:00, 49.20step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 9/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 9/80:  14%|█▍        | 7/50 [00:00<00:00, 66.19step/s]Training period 9/80:  28%|██▊       | 14/50 [00:00<00:00, 67.45step/s]Training period 9/80:  42%|████▏     | 21/50 [00:00<00:00, 67.80step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 9/80:  56%|█████▌    | 28/50 [00:00<00:00, 49.37step/s]Training period 9/80:  70%|███████   | 35/50 [00:00<00:00, 55.06step/s]Training period 9/80:  86%|████████▌ | 43/50 [00:00<00:00, 59.72step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 9/80: 100%|██████████| 50/50 [00:00<00:00, 49.65step/s]Training period 9/80: 100%|██████████| 50/50 [00:00<00:00, 54.35step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 10/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 10/80:  14%|█▍        | 7/50 [00:00<00:00, 68.55step/s]Training period 10/80:  28%|██▊       | 14/50 [00:00<00:00, 59.45step/s]Training period 10/80:  42%|████▏     | 21/50 [00:00<00:00, 63.22step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 10/80:  56%|█████▌    | 28/50 [00:00<00:00, 48.06step/s]Training period 10/80:  70%|███████   | 35/50 [00:00<00:00, 52.85step/s]Training period 10/80:  84%|████████▍ | 42/50 [00:00<00:00, 57.13step/s]Training period 10/80:  98%|█████████▊| 49/50 [00:00<00:00, 56.30step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 10/80: 100%|██████████| 50/50 [00:00<00:00, 50.61step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 11/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 11/80:  14%|█▍        | 7/50 [00:00<00:00, 63.71step/s]Training period 11/80:  28%|██▊       | 14/50 [00:00<00:00, 63.54step/s]Training period 11/80:  42%|████▏     | 21/50 [00:00<00:00, 64.69step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/5 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 11/80:  56%|█████▌    | 28/50 [00:00<00:00, 35.70step/s]Training period 11/80:  70%|███████   | 35/50 [00:00<00:00, 42.71step/s]Training period 11/80:  84%|████████▍ | 42/50 [00:00<00:00, 48.49step/s]Training period 11/80:  98%|█████████▊| 49/50 [00:00<00:00, 52.61step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 11/80: 100%|██████████| 50/50 [00:01<00:00, 44.83step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 12/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 12/80:  14%|█▍        | 7/50 [00:00<00:00, 65.44step/s]Training period 12/80:  28%|██▊       | 14/50 [00:00<00:00, 67.20step/s]Training period 12/80:  42%|████▏     | 21/50 [00:00<00:00, 67.82step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 12/80:  56%|█████▌    | 28/50 [00:00<00:00, 47.31step/s]Training period 12/80:  70%|███████   | 35/50 [00:00<00:00, 52.38step/s]Training period 12/80:  84%|████████▍ | 42/50 [00:00<00:00, 56.43step/s]Training period 12/80:  98%|█████████▊| 49/50 [00:00<00:00, 59.67step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 12/80: 100%|██████████| 50/50 [00:00<00:00, 53.18step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 13/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 13/80:  14%|█▍        | 7/50 [00:00<00:00, 67.20step/s]Training period 13/80:  28%|██▊       | 14/50 [00:00<00:00, 65.32step/s]Training period 13/80:  42%|████▏     | 21/50 [00:00<00:00, 65.04step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 13/80:  56%|█████▌    | 28/50 [00:00<00:00, 46.39step/s]Training period 13/80:  70%|███████   | 35/50 [00:00<00:00, 52.25step/s]Training period 13/80:  84%|████████▍ | 42/50 [00:00<00:00, 54.83step/s]Training period 13/80:  98%|█████████▊| 49/50 [00:00<00:00, 57.29step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 13/80: 100%|██████████| 50/50 [00:01<00:00, 49.02step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 14/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 14/80:  14%|█▍        | 7/50 [00:00<00:00, 65.47step/s]Training period 14/80:  28%|██▊       | 14/50 [00:00<00:00, 66.51step/s]Training period 14/80:  42%|████▏     | 21/50 [00:00<00:00, 64.68step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 14/80:  56%|█████▌    | 28/50 [00:00<00:00, 49.51step/s]Training period 14/80:  70%|███████   | 35/50 [00:00<00:00, 52.47step/s]Training period 14/80:  84%|████████▍ | 42/50 [00:00<00:00, 56.09step/s]Training period 14/80:  98%|█████████▊| 49/50 [00:00<00:00, 59.22step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 14/80: 100%|██████████| 50/50 [00:00<00:00, 52.62step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 15/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 15/80:  14%|█▍        | 7/50 [00:00<00:00, 65.61step/s]Training period 15/80:  28%|██▊       | 14/50 [00:00<00:00, 65.86step/s]Training period 15/80:  42%|████▏     | 21/50 [00:00<00:00, 66.11step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 15/80:  56%|█████▌    | 28/50 [00:00<00:00, 49.52step/s]Training period 15/80:  68%|██████▊   | 34/50 [00:00<00:00, 48.39step/s]Training period 15/80:  82%|████████▏ | 41/50 [00:00<00:00, 51.64step/s]Training period 15/80:  94%|█████████▍| 47/50 [00:00<00:00, 53.67step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 15/80: 100%|██████████| 50/50 [00:01<00:00, 48.17step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 16/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 16/80:  14%|█▍        | 7/50 [00:00<00:00, 63.12step/s]Training period 16/80:  28%|██▊       | 14/50 [00:00<00:00, 63.82step/s]Training period 16/80:  42%|████▏     | 21/50 [00:00<00:00, 65.06step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/5 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 16/80:  56%|█████▌    | 28/50 [00:00<00:00, 37.42step/s]Training period 16/80:  70%|███████   | 35/50 [00:00<00:00, 43.32step/s]Training period 16/80:  84%|████████▍ | 42/50 [00:00<00:00, 48.32step/s]Training period 16/80:  98%|█████████▊| 49/50 [00:00<00:00, 52.15step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 16/80: 100%|██████████| 50/50 [00:01<00:00, 44.68step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 17/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 17/80:  14%|█▍        | 7/50 [00:00<00:00, 62.32step/s]Training period 17/80:  28%|██▊       | 14/50 [00:00<00:00, 64.51step/s]Training period 17/80:  42%|████▏     | 21/50 [00:00<00:00, 64.84step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 17/80:  56%|█████▌    | 28/50 [00:00<00:00, 45.79step/s]Training period 17/80:  70%|███████   | 35/50 [00:00<00:00, 51.81step/s]Training period 17/80:  84%|████████▍ | 42/50 [00:00<00:00, 55.92step/s]Training period 17/80:  98%|█████████▊| 49/50 [00:00<00:00, 59.10step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 17/80: 100%|██████████| 50/50 [00:00<00:00, 50.51step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 18/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 18/80:  14%|█▍        | 7/50 [00:00<00:00, 62.32step/s]Training period 18/80:  28%|██▊       | 14/50 [00:00<00:00, 64.65step/s]Training period 18/80:  42%|████▏     | 21/50 [00:00<00:00, 65.37step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 18/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.44step/s]Training period 18/80:  70%|███████   | 35/50 [00:00<00:00, 54.29step/s]Training period 18/80:  82%|████████▏ | 41/50 [00:00<00:00, 55.68step/s]Training period 18/80:  96%|█████████▌| 48/50 [00:00<00:00, 58.40step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 18/80: 100%|██████████| 50/50 [00:00<00:00, 50.77step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 19/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 19/80:  10%|█         | 5/50 [00:00<00:00, 47.58step/s]Training period 19/80:  24%|██▍       | 12/50 [00:00<00:00, 58.50step/s]Training period 19/80:  38%|███▊      | 19/50 [00:00<00:00, 61.62step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 19/80:  52%|█████▏    | 26/50 [00:00<00:00, 48.11step/s]Training period 19/80:  66%|██████▌   | 33/50 [00:00<00:00, 52.96step/s]Training period 19/80:  78%|███████▊  | 39/50 [00:00<00:00, 54.67step/s]Training period 19/80:  92%|█████████▏| 46/50 [00:00<00:00, 57.16step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 19/80: 100%|██████████| 50/50 [00:01<00:00, 49.54step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 20/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 20/80:  14%|█▍        | 7/50 [00:00<00:00, 61.91step/s]Training period 20/80:  28%|██▊       | 14/50 [00:00<00:00, 63.92step/s]Training period 20/80:  42%|████▏     | 21/50 [00:00<00:00, 64.64step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 20/80:  56%|█████▌    | 28/50 [00:00<00:00, 49.87step/s]Training period 20/80:  70%|███████   | 35/50 [00:00<00:00, 54.47step/s]Training period 20/80:  84%|████████▍ | 42/50 [00:00<00:00, 57.72step/s]Training period 20/80:  98%|█████████▊| 49/50 [00:00<00:00, 58.07step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 20/80: 100%|██████████| 50/50 [00:00<00:00, 52.35step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 21/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 21/80:  14%|█▍        | 7/50 [00:00<00:00, 63.72step/s]Training period 21/80:  28%|██▊       | 14/50 [00:00<00:00, 66.22step/s]Training period 21/80:  42%|████▏     | 21/50 [00:00<00:00, 66.33step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 21/80:  56%|█████▌    | 28/50 [00:00<00:00, 44.83step/s]Training period 21/80:  68%|██████▊   | 34/50 [00:00<00:00, 48.34step/s]Training period 21/80:  80%|████████  | 40/50 [00:00<00:00, 51.51step/s]Training period 21/80:  94%|█████████▍| 47/50 [00:00<00:00, 54.54step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 21/80: 100%|██████████| 50/50 [00:00<00:00, 50.31step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 22/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 22/80:  14%|█▍        | 7/50 [00:00<00:00, 64.60step/s]Training period 22/80:  28%|██▊       | 14/50 [00:00<00:00, 65.20step/s]Training period 22/80:  42%|████▏     | 21/50 [00:00<00:00, 65.37step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 22/80:  56%|█████▌    | 28/50 [00:00<00:00, 49.95step/s]Training period 22/80:  70%|███████   | 35/50 [00:00<00:00, 54.67step/s]Training period 22/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.13step/s]Training period 22/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.23step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 22/80: 100%|██████████| 50/50 [00:00<00:00, 54.14step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 23/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 23/80:  12%|█▏        | 6/50 [00:00<00:00, 55.01step/s]Training period 23/80:  26%|██▌       | 13/50 [00:00<00:00, 61.64step/s]Training period 23/80:  40%|████      | 20/50 [00:00<00:00, 64.17step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 23/80:  54%|█████▍    | 27/50 [00:00<00:00, 50.43step/s]Training period 23/80:  68%|██████▊   | 34/50 [00:00<00:00, 55.42step/s]Training period 23/80:  82%|████████▏ | 41/50 [00:00<00:00, 58.52step/s]Training period 23/80:  96%|█████████▌| 48/50 [00:00<00:00, 60.80step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 23/80: 100%|██████████| 50/50 [00:00<00:00, 52.78step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 24/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 24/80:  14%|█▍        | 7/50 [00:00<00:00, 68.21step/s]Training period 24/80:  28%|██▊       | 14/50 [00:00<00:00, 68.14step/s]Training period 24/80:  42%|████▏     | 21/50 [00:00<00:00, 67.56step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 24/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.38step/s]Training period 24/80:  70%|███████   | 35/50 [00:00<00:00, 55.35step/s]Training period 24/80:  84%|████████▍ | 42/50 [00:00<00:00, 59.14step/s]Training period 24/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.51step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 24/80: 100%|██████████| 50/50 [00:00<00:00, 54.93step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]Collecting rollout flips:  72%|███████▎  | 145/200 [00:00<00:00, 1359.93flip/s]                                                                               Training period 25/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 25/80:  14%|█▍        | 7/50 [00:00<00:00, 66.04step/s]Training period 25/80:  28%|██▊       | 14/50 [00:00<00:00, 66.55step/s]Training period 25/80:  42%|████▏     | 21/50 [00:00<00:00, 66.11step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 25/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.26step/s]Training period 25/80:  70%|███████   | 35/50 [00:00<00:00, 55.06step/s]Training period 25/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.48step/s]Training period 25/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.64step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 25/80: 100%|██████████| 50/50 [00:00<00:00, 53.99step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 26/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 26/80:  14%|█▍        | 7/50 [00:00<00:00, 67.52step/s]Training period 26/80:  28%|██▊       | 14/50 [00:00<00:00, 68.07step/s]Training period 26/80:  42%|████▏     | 21/50 [00:00<00:00, 67.56step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/4 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 26/80:  56%|█████▌    | 28/50 [00:00<00:00, 43.44step/s]Training period 26/80:  70%|███████   | 35/50 [00:00<00:00, 49.92step/s]Training period 26/80:  84%|████████▍ | 42/50 [00:00<00:00, 54.53step/s]Training period 26/80:  98%|█████████▊| 49/50 [00:00<00:00, 58.20step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 26/80: 100%|██████████| 50/50 [00:00<00:00, 51.23step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 27/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 27/80:  14%|█▍        | 7/50 [00:00<00:00, 67.63step/s]Training period 27/80:  28%|██▊       | 14/50 [00:00<00:00, 66.92step/s]Training period 27/80:  42%|████▏     | 21/50 [00:00<00:00, 67.45step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 27/80:  56%|█████▌    | 28/50 [00:00<00:00, 48.93step/s]Training period 27/80:  70%|███████   | 35/50 [00:00<00:00, 54.42step/s]Training period 27/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.09step/s]Training period 27/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.67step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/4 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 27/80: 100%|██████████| 50/50 [00:00<00:00, 50.26step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 28/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 28/80:  14%|█▍        | 7/50 [00:00<00:00, 62.17step/s]Training period 28/80:  28%|██▊       | 14/50 [00:00<00:00, 64.69step/s]Training period 28/80:  42%|████▏     | 21/50 [00:00<00:00, 62.24step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 28/80:  56%|█████▌    | 28/50 [00:00<00:00, 47.40step/s]Training period 28/80:  70%|███████   | 35/50 [00:00<00:00, 52.39step/s]Training period 28/80:  84%|████████▍ | 42/50 [00:00<00:00, 56.56step/s]Training period 28/80:  98%|█████████▊| 49/50 [00:00<00:00, 59.74step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 28/80: 100%|██████████| 50/50 [00:00<00:00, 51.93step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]Collecting rollout flips:  92%|█████████▎| 185/200 [00:00<00:00, 1841.91flip/s]                                                                               Training period 29/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 29/80:  14%|█▍        | 7/50 [00:00<00:00, 65.12step/s]Training period 29/80:  28%|██▊       | 14/50 [00:00<00:00, 64.10step/s]Training period 29/80:  42%|████▏     | 21/50 [00:00<00:00, 65.65step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 29/80:  56%|█████▌    | 28/50 [00:00<00:00, 48.47step/s]Training period 29/80:  70%|███████   | 35/50 [00:00<00:00, 52.76step/s]Training period 29/80:  84%|████████▍ | 42/50 [00:00<00:00, 56.72step/s]Training period 29/80:  98%|█████████▊| 49/50 [00:00<00:00, 59.44step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 29/80: 100%|██████████| 50/50 [00:00<00:00, 51.60step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 30/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 30/80:  14%|█▍        | 7/50 [00:00<00:00, 60.11step/s]Training period 30/80:  28%|██▊       | 14/50 [00:00<00:00, 62.24step/s]Training period 30/80:  42%|████▏     | 21/50 [00:00<00:00, 64.23step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 30/80:  56%|█████▌    | 28/50 [00:00<00:00, 49.80step/s]Training period 30/80:  70%|███████   | 35/50 [00:00<00:00, 55.02step/s]Training period 30/80:  84%|████████▍ | 42/50 [00:00<00:00, 57.70step/s]Training period 30/80:  98%|█████████▊| 49/50 [00:00<00:00, 59.48step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 30/80: 100%|██████████| 50/50 [00:00<00:00, 52.87step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 31/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 31/80:  14%|█▍        | 7/50 [00:00<00:00, 66.10step/s]Training period 31/80:  28%|██▊       | 14/50 [00:00<00:00, 66.60step/s]Training period 31/80:  42%|████▏     | 21/50 [00:00<00:00, 67.29step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 31/80:  56%|█████▌    | 28/50 [00:00<00:00, 45.69step/s]Training period 31/80:  70%|███████   | 35/50 [00:00<00:00, 50.56step/s]Training period 31/80:  84%|████████▍ | 42/50 [00:00<00:00, 55.35step/s]Training period 31/80:  98%|█████████▊| 49/50 [00:00<00:00, 58.81step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 31/80: 100%|██████████| 50/50 [00:00<00:00, 50.53step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 32/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 32/80:  14%|█▍        | 7/50 [00:00<00:00, 66.59step/s]Training period 32/80:  28%|██▊       | 14/50 [00:00<00:00, 67.35step/s]Training period 32/80:  42%|████▏     | 21/50 [00:00<00:00, 67.46step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 32/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.10step/s]Training period 32/80:  70%|███████   | 35/50 [00:00<00:00, 55.30step/s]Training period 32/80:  84%|████████▍ | 42/50 [00:00<00:00, 59.00step/s]Training period 32/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.51step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 32/80: 100%|██████████| 50/50 [00:00<00:00, 54.92step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 33/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 33/80:  14%|█▍        | 7/50 [00:00<00:00, 67.69step/s]Training period 33/80:  28%|██▊       | 14/50 [00:00<00:00, 67.24step/s]Training period 33/80:  42%|████▏     | 21/50 [00:00<00:00, 67.55step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 33/80:  56%|█████▌    | 28/50 [00:00<00:00, 52.53step/s]Training period 33/80:  70%|███████   | 35/50 [00:00<00:00, 56.86step/s]Training period 33/80:  84%|████████▍ | 42/50 [00:00<00:00, 59.58step/s]Training period 33/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.57step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 33/80: 100%|██████████| 50/50 [00:00<00:00, 54.93step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 34/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 34/80:  14%|█▍        | 7/50 [00:00<00:00, 67.36step/s]Training period 34/80:  28%|██▊       | 14/50 [00:00<00:00, 67.50step/s]Training period 34/80:  42%|████▏     | 21/50 [00:00<00:00, 67.15step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 34/80:  56%|█████▌    | 28/50 [00:00<00:00, 49.32step/s]Training period 34/80:  70%|███████   | 35/50 [00:00<00:00, 54.76step/s]Training period 34/80:  84%|████████▍ | 42/50 [00:00<00:00, 57.77step/s]Training period 34/80:  98%|█████████▊| 49/50 [00:00<00:00, 58.67step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 34/80: 100%|██████████| 50/50 [00:00<00:00, 52.24step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]Collecting rollout flips:  84%|████████▍ | 169/200 [00:00<00:00, 1687.71flip/s]                                                                               Training period 35/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 35/80:  14%|█▍        | 7/50 [00:00<00:00, 65.47step/s]Training period 35/80:  28%|██▊       | 14/50 [00:00<00:00, 66.06step/s]Training period 35/80:  42%|████▏     | 21/50 [00:00<00:00, 66.40step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 35/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.97step/s]Training period 35/80:  70%|███████   | 35/50 [00:00<00:00, 56.05step/s]Training period 35/80:  84%|████████▍ | 42/50 [00:00<00:00, 59.70step/s]Training period 35/80:  98%|█████████▊| 49/50 [00:00<00:00, 62.04step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 35/80: 100%|██████████| 50/50 [00:00<00:00, 54.40step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 36/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 36/80:  14%|█▍        | 7/50 [00:00<00:00, 65.99step/s]Training period 36/80:  28%|██▊       | 14/50 [00:00<00:00, 67.16step/s]Training period 36/80:  42%|████▏     | 21/50 [00:00<00:00, 66.94step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 36/80:  56%|█████▌    | 28/50 [00:00<00:00, 47.72step/s]Training period 36/80:  70%|███████   | 35/50 [00:00<00:00, 53.26step/s]Training period 36/80:  84%|████████▍ | 42/50 [00:00<00:00, 57.30step/s]Training period 36/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.01step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 36/80: 100%|██████████| 50/50 [00:00<00:00, 51.86step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 37/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 37/80:  14%|█▍        | 7/50 [00:00<00:00, 68.38step/s]Training period 37/80:  28%|██▊       | 14/50 [00:00<00:00, 67.91step/s]Training period 37/80:  42%|████▏     | 21/50 [00:00<00:00, 67.79step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 37/80:  56%|█████▌    | 28/50 [00:00<00:00, 49.95step/s]Training period 37/80:  70%|███████   | 35/50 [00:00<00:00, 55.10step/s]Training period 37/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.45step/s]Training period 37/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.78step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 37/80: 100%|██████████| 50/50 [00:00<00:00, 53.80step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 38/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 38/80:  14%|█▍        | 7/50 [00:00<00:00, 67.12step/s]Training period 38/80:  28%|██▊       | 14/50 [00:00<00:00, 66.97step/s]Training period 38/80:  42%|████▏     | 21/50 [00:00<00:00, 67.22step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 38/80:  56%|█████▌    | 28/50 [00:00<00:00, 47.73step/s]Training period 38/80:  68%|██████▊   | 34/50 [00:00<00:00, 51.10step/s]Training period 38/80:  82%|████████▏ | 41/50 [00:00<00:00, 55.25step/s]Training period 38/80:  96%|█████████▌| 48/50 [00:00<00:00, 58.51step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 38/80: 100%|██████████| 50/50 [00:00<00:00, 52.35step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 39/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 39/80:  14%|█▍        | 7/50 [00:00<00:00, 64.61step/s]Training period 39/80:  28%|██▊       | 14/50 [00:00<00:00, 64.70step/s]Training period 39/80:  42%|████▏     | 21/50 [00:00<00:00, 65.95step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 39/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.03step/s]Training period 39/80:  70%|███████   | 35/50 [00:00<00:00, 55.05step/s]Training period 39/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.57step/s]Training period 39/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.17step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 39/80: 100%|██████████| 50/50 [00:00<00:00, 53.70step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 40/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 40/80:  14%|█▍        | 7/50 [00:00<00:00, 67.36step/s]Training period 40/80:  28%|██▊       | 14/50 [00:00<00:00, 67.15step/s]Training period 40/80:  42%|████▏     | 21/50 [00:00<00:00, 67.18step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 40/80:  56%|█████▌    | 28/50 [00:00<00:00, 48.65step/s]Training period 40/80:  70%|███████   | 35/50 [00:00<00:00, 53.81step/s]Training period 40/80:  84%|████████▍ | 42/50 [00:00<00:00, 57.69step/s]Training period 40/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.30step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 40/80: 100%|██████████| 50/50 [00:00<00:00, 52.49step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 41/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 41/80:  14%|█▍        | 7/50 [00:00<00:00, 66.23step/s]Training period 41/80:  28%|██▊       | 14/50 [00:00<00:00, 66.32step/s]Training period 41/80:  42%|████▏     | 21/50 [00:00<00:00, 66.30step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 41/80:  56%|█████▌    | 28/50 [00:00<00:00, 48.26step/s]Training period 41/80:  70%|███████   | 35/50 [00:00<00:00, 53.70step/s]Training period 41/80:  84%|████████▍ | 42/50 [00:00<00:00, 57.54step/s]Training period 41/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.30step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 41/80: 100%|██████████| 50/50 [00:00<00:00, 52.95step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 42/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 42/80:  14%|█▍        | 7/50 [00:00<00:00, 66.47step/s]Training period 42/80:  28%|██▊       | 14/50 [00:00<00:00, 66.90step/s]Training period 42/80:  42%|████▏     | 21/50 [00:00<00:00, 67.23step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 42/80:  56%|█████▌    | 28/50 [00:00<00:00, 47.68step/s]Training period 42/80:  68%|██████▊   | 34/50 [00:00<00:00, 50.61step/s]Training period 42/80:  82%|████████▏ | 41/50 [00:00<00:00, 54.64step/s]Training period 42/80:  96%|█████████▌| 48/50 [00:00<00:00, 57.16step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 42/80: 100%|██████████| 50/50 [00:01<00:00, 48.47step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 43/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 43/80:  14%|█▍        | 7/50 [00:00<00:00, 64.03step/s]Training period 43/80:  28%|██▊       | 14/50 [00:00<00:00, 65.42step/s]Training period 43/80:  42%|████▏     | 21/50 [00:00<00:00, 65.85step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 43/80:  56%|█████▌    | 28/50 [00:00<00:00, 45.02step/s]Training period 43/80:  70%|███████   | 35/50 [00:00<00:00, 51.00step/s]Training period 43/80:  84%|████████▍ | 42/50 [00:00<00:00, 55.14step/s]Training period 43/80:  98%|█████████▊| 49/50 [00:00<00:00, 58.23step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 43/80: 100%|██████████| 50/50 [00:00<00:00, 50.42step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 44/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 44/80:  14%|█▍        | 7/50 [00:00<00:00, 65.46step/s]Training period 44/80:  28%|██▊       | 14/50 [00:00<00:00, 66.49step/s]Training period 44/80:  42%|████▏     | 21/50 [00:00<00:00, 65.82step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 44/80:  56%|█████▌    | 28/50 [00:00<00:00, 46.39step/s]Training period 44/80:  70%|███████   | 35/50 [00:00<00:00, 51.82step/s]Training period 44/80:  84%|████████▍ | 42/50 [00:00<00:00, 56.12step/s]Training period 44/80:  98%|█████████▊| 49/50 [00:00<00:00, 59.04step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 44/80: 100%|██████████| 50/50 [00:00<00:00, 51.31step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 45/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 45/80:  14%|█▍        | 7/50 [00:00<00:00, 66.73step/s]Training period 45/80:  28%|██▊       | 14/50 [00:00<00:00, 67.53step/s]Training period 45/80:  42%|████▏     | 21/50 [00:00<00:00, 67.19step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/4 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 45/80:  56%|█████▌    | 28/50 [00:00<00:00, 44.74step/s]Training period 45/80:  70%|███████   | 35/50 [00:00<00:00, 50.68step/s]Training period 45/80:  84%|████████▍ | 42/50 [00:00<00:00, 55.16step/s]Training period 45/80:  98%|█████████▊| 49/50 [00:00<00:00, 58.22step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 45/80: 100%|██████████| 50/50 [00:00<00:00, 50.84step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 46/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 46/80:  14%|█▍        | 7/50 [00:00<00:00, 67.60step/s]Training period 46/80:  28%|██▊       | 14/50 [00:00<00:00, 66.48step/s]Training period 46/80:  42%|████▏     | 21/50 [00:00<00:00, 66.85step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 46/80:  56%|█████▌    | 28/50 [00:00<00:00, 48.32step/s]Training period 46/80:  70%|███████   | 35/50 [00:00<00:00, 53.55step/s]Training period 46/80:  84%|████████▍ | 42/50 [00:00<00:00, 57.07step/s]Training period 46/80:  98%|█████████▊| 49/50 [00:00<00:00, 59.71step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 46/80: 100%|██████████| 50/50 [00:00<00:00, 52.87step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 47/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 47/80:  14%|█▍        | 7/50 [00:00<00:00, 66.58step/s]Training period 47/80:  28%|██▊       | 14/50 [00:00<00:00, 66.81step/s]Training period 47/80:  42%|████▏     | 21/50 [00:00<00:00, 66.29step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 47/80:  56%|█████▌    | 28/50 [00:00<00:00, 48.08step/s]Training period 47/80:  70%|███████   | 35/50 [00:00<00:00, 53.31step/s]Training period 47/80:  84%|████████▍ | 42/50 [00:00<00:00, 56.97step/s]Training period 47/80:  98%|█████████▊| 49/50 [00:00<00:00, 57.87step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 47/80: 100%|██████████| 50/50 [00:00<00:00, 52.37step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 48/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 48/80:  14%|█▍        | 7/50 [00:00<00:00, 64.35step/s]Training period 48/80:  28%|██▊       | 14/50 [00:00<00:00, 65.45step/s]Training period 48/80:  42%|████▏     | 21/50 [00:00<00:00, 65.99step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 48/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.27step/s]Training period 48/80:  70%|███████   | 35/50 [00:00<00:00, 54.88step/s]Training period 48/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.40step/s]Training period 48/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.68step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 48/80: 100%|██████████| 50/50 [00:00<00:00, 50.47step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 49/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 49/80:  14%|█▍        | 7/50 [00:00<00:00, 65.16step/s]Training period 49/80:  28%|██▊       | 14/50 [00:00<00:00, 65.79step/s]Training period 49/80:  42%|████▏     | 21/50 [00:00<00:00, 66.49step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 49/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.08step/s]Training period 49/80:  70%|███████   | 35/50 [00:00<00:00, 54.95step/s]Training period 49/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.49step/s]Training period 49/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.92step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 49/80: 100%|██████████| 50/50 [00:00<00:00, 53.24step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 50/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 50/80:  14%|█▍        | 7/50 [00:00<00:00, 66.12step/s]Training period 50/80:  28%|██▊       | 14/50 [00:00<00:00, 65.91step/s]Training period 50/80:  42%|████▏     | 21/50 [00:00<00:00, 66.36step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 50/80:  56%|█████▌    | 28/50 [00:00<00:00, 47.54step/s]Training period 50/80:  70%|███████   | 35/50 [00:00<00:00, 53.12step/s]Training period 50/80:  84%|████████▍ | 42/50 [00:00<00:00, 57.10step/s]Training period 50/80:  98%|█████████▊| 49/50 [00:00<00:00, 59.89step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 50/80: 100%|██████████| 50/50 [00:00<00:00, 52.35step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 51/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 51/80:  14%|█▍        | 7/50 [00:00<00:00, 65.49step/s]Training period 51/80:  28%|██▊       | 14/50 [00:00<00:00, 66.10step/s]Training period 51/80:  42%|████▏     | 21/50 [00:00<00:00, 66.37step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 51/80:  56%|█████▌    | 28/50 [00:00<00:00, 49.41step/s]Training period 51/80:  70%|███████   | 35/50 [00:00<00:00, 54.59step/s]Training period 51/80:  84%|████████▍ | 42/50 [00:00<00:00, 57.74step/s]Training period 51/80:  98%|█████████▊| 49/50 [00:00<00:00, 58.88step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 51/80: 100%|██████████| 50/50 [00:00<00:00, 52.04step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 52/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 52/80:  14%|█▍        | 7/50 [00:00<00:00, 64.19step/s]Training period 52/80:  28%|██▊       | 14/50 [00:00<00:00, 64.81step/s]Training period 52/80:  42%|████▏     | 21/50 [00:00<00:00, 64.76step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 52/80:  56%|█████▌    | 28/50 [00:00<00:00, 47.73step/s]Training period 52/80:  70%|███████   | 35/50 [00:00<00:00, 53.10step/s]Training period 52/80:  84%|████████▍ | 42/50 [00:00<00:00, 56.97step/s]Training period 52/80:  98%|█████████▊| 49/50 [00:00<00:00, 59.76step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 52/80: 100%|██████████| 50/50 [00:00<00:00, 52.44step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 53/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 53/80:  14%|█▍        | 7/50 [00:00<00:00, 66.44step/s]Training period 53/80:  28%|██▊       | 14/50 [00:00<00:00, 66.25step/s]Training period 53/80:  42%|████▏     | 21/50 [00:00<00:00, 66.06step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 53/80:  56%|█████▌    | 28/50 [00:00<00:00, 51.04step/s]Training period 53/80:  70%|███████   | 35/50 [00:00<00:00, 55.79step/s]Training period 53/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.97step/s]Training period 53/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.16step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 53/80: 100%|██████████| 50/50 [00:00<00:00, 53.84step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 54/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 54/80:  10%|█         | 5/50 [00:00<00:00, 49.35step/s]Training period 54/80:  24%|██▍       | 12/50 [00:00<00:00, 58.90step/s]Training period 54/80:  38%|███▊      | 19/50 [00:00<00:00, 61.76step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 54/80:  52%|█████▏    | 26/50 [00:00<00:00, 47.44step/s]Training period 54/80:  66%|██████▌   | 33/50 [00:00<00:00, 53.12step/s]Training period 54/80:  80%|████████  | 40/50 [00:00<00:00, 57.07step/s]Training period 54/80:  94%|█████████▍| 47/50 [00:00<00:00, 59.71step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 54/80: 100%|██████████| 50/50 [00:00<00:00, 52.08step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 55/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 55/80:  14%|█▍        | 7/50 [00:00<00:00, 66.46step/s]Training period 55/80:  28%|██▊       | 14/50 [00:00<00:00, 66.53step/s]Training period 55/80:  42%|████▏     | 21/50 [00:00<00:00, 66.29step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 55/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.23step/s]Training period 55/80:  70%|███████   | 35/50 [00:00<00:00, 55.33step/s]Training period 55/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.62step/s]Training period 55/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.80step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 55/80: 100%|██████████| 50/50 [00:00<00:00, 54.41step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 56/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 56/80:  14%|█▍        | 7/50 [00:00<00:00, 66.53step/s]Training period 56/80:  28%|██▊       | 14/50 [00:00<00:00, 66.68step/s]Training period 56/80:  42%|████▏     | 21/50 [00:00<00:00, 66.32step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 56/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.92step/s]Training period 56/80:  70%|███████   | 35/50 [00:00<00:00, 55.56step/s]Training period 56/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.67step/s]Training period 56/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.99step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 56/80: 100%|██████████| 50/50 [00:00<00:00, 54.38step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 57/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 57/80:  14%|█▍        | 7/50 [00:00<00:00, 66.65step/s]Training period 57/80:  28%|██▊       | 14/50 [00:00<00:00, 65.88step/s]Training period 57/80:  42%|████▏     | 21/50 [00:00<00:00, 66.19step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 57/80:  56%|█████▌    | 28/50 [00:00<00:00, 51.29step/s]Training period 57/80:  70%|███████   | 35/50 [00:00<00:00, 55.73step/s]Training period 57/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.81step/s]Training period 57/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.28step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 57/80: 100%|██████████| 50/50 [00:00<00:00, 54.99step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 58/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 58/80:  14%|█▍        | 7/50 [00:00<00:00, 64.59step/s]Training period 58/80:  28%|██▊       | 14/50 [00:00<00:00, 65.04step/s]Training period 58/80:  42%|████▏     | 21/50 [00:00<00:00, 65.48step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 58/80:  56%|█████▌    | 28/50 [00:00<00:00, 49.47step/s]Training period 58/80:  70%|███████   | 35/50 [00:00<00:00, 54.63step/s]Training period 58/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.04step/s]Training period 58/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.84step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 58/80: 100%|██████████| 50/50 [00:00<00:00, 54.15step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 59/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 59/80:  14%|█▍        | 7/50 [00:00<00:00, 66.11step/s]Training period 59/80:  28%|██▊       | 14/50 [00:00<00:00, 66.20step/s]Training period 59/80:  42%|████▏     | 21/50 [00:00<00:00, 66.64step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 59/80:  56%|█████▌    | 28/50 [00:00<00:00, 51.81step/s]Training period 59/80:  70%|███████   | 35/50 [00:00<00:00, 56.33step/s]Training period 59/80:  84%|████████▍ | 42/50 [00:00<00:00, 59.16step/s]Training period 59/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.41step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 59/80: 100%|██████████| 50/50 [00:00<00:00, 55.04step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 60/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 60/80:  14%|█▍        | 7/50 [00:00<00:00, 65.79step/s]Training period 60/80:  28%|██▊       | 14/50 [00:00<00:00, 65.45step/s]Training period 60/80:  42%|████▏     | 21/50 [00:00<00:00, 65.87step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 60/80:  56%|█████▌    | 28/50 [00:00<00:00, 51.35step/s]Training period 60/80:  70%|███████   | 35/50 [00:00<00:00, 56.01step/s]Training period 60/80:  84%|████████▍ | 42/50 [00:00<00:00, 59.07step/s]Training period 60/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.44step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 60/80: 100%|██████████| 50/50 [00:00<00:00, 54.86step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 61/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 61/80:  14%|█▍        | 7/50 [00:00<00:00, 66.34step/s]Training period 61/80:  28%|██▊       | 14/50 [00:00<00:00, 65.64step/s]Training period 61/80:  42%|████▏     | 21/50 [00:00<00:00, 65.87step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 61/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.83step/s]Training period 61/80:  70%|███████   | 35/50 [00:00<00:00, 55.43step/s]Training period 61/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.77step/s]Training period 61/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.21step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 61/80: 100%|██████████| 50/50 [00:00<00:00, 54.82step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 62/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 62/80:  14%|█▍        | 7/50 [00:00<00:00, 66.06step/s]Training period 62/80:  28%|██▊       | 14/50 [00:00<00:00, 66.20step/s]Training period 62/80:  42%|████▏     | 21/50 [00:00<00:00, 66.75step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 62/80:  56%|█████▌    | 28/50 [00:00<00:00, 51.29step/s]Training period 62/80:  70%|███████   | 35/50 [00:00<00:00, 55.90step/s]Training period 62/80:  84%|████████▍ | 42/50 [00:00<00:00, 59.15step/s]Training period 62/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.47step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 62/80: 100%|██████████| 50/50 [00:00<00:00, 55.09step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 63/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 63/80:  14%|█▍        | 7/50 [00:00<00:00, 65.91step/s]Training period 63/80:  28%|██▊       | 14/50 [00:00<00:00, 66.26step/s]Training period 63/80:  42%|████▏     | 21/50 [00:00<00:00, 66.38step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 63/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.55step/s]Training period 63/80:  70%|███████   | 35/50 [00:00<00:00, 55.33step/s]Training period 63/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.84step/s]Training period 63/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.20step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 63/80: 100%|██████████| 50/50 [00:00<00:00, 54.37step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 64/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 64/80:  14%|█▍        | 7/50 [00:00<00:00, 65.74step/s]Training period 64/80:  28%|██▊       | 14/50 [00:00<00:00, 65.87step/s]Training period 64/80:  42%|████▏     | 21/50 [00:00<00:00, 65.77step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 64/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.67step/s]Training period 64/80:  70%|███████   | 35/50 [00:00<00:00, 55.46step/s]Training period 64/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.72step/s]Training period 64/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.03step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 64/80: 100%|██████████| 50/50 [00:00<00:00, 54.25step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 65/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 65/80:  14%|█▍        | 7/50 [00:00<00:00, 65.10step/s]Training period 65/80:  28%|██▊       | 14/50 [00:00<00:00, 66.03step/s]Training period 65/80:  42%|████▏     | 21/50 [00:00<00:00, 66.39step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 65/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.19step/s]Training period 65/80:  70%|███████   | 35/50 [00:00<00:00, 54.77step/s]Training period 65/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.64step/s]Training period 65/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.15step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 65/80: 100%|██████████| 50/50 [00:00<00:00, 54.42step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 66/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 66/80:  14%|█▍        | 7/50 [00:00<00:00, 65.33step/s]Training period 66/80:  28%|██▊       | 14/50 [00:00<00:00, 66.22step/s]Training period 66/80:  42%|████▏     | 21/50 [00:00<00:00, 66.54step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 66/80:  56%|█████▌    | 28/50 [00:00<00:00, 52.70step/s]Training period 66/80:  70%|███████   | 35/50 [00:00<00:00, 56.69step/s]Training period 66/80:  84%|████████▍ | 42/50 [00:00<00:00, 59.67step/s]Training period 66/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.79step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 66/80: 100%|██████████| 50/50 [00:00<00:00, 55.32step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 67/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 67/80:  14%|█▍        | 7/50 [00:00<00:00, 64.89step/s]Training period 67/80:  28%|██▊       | 14/50 [00:00<00:00, 65.75step/s]Training period 67/80:  42%|████▏     | 21/50 [00:00<00:00, 66.67step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 67/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.89step/s]Training period 67/80:  70%|███████   | 35/50 [00:00<00:00, 55.44step/s]Training period 67/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.83step/s]Training period 67/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.38step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 67/80: 100%|██████████| 50/50 [00:00<00:00, 54.43step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 68/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 68/80:  14%|█▍        | 7/50 [00:00<00:00, 64.13step/s]Training period 68/80:  28%|██▊       | 14/50 [00:00<00:00, 65.68step/s]Training period 68/80:  42%|████▏     | 21/50 [00:00<00:00, 66.46step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 68/80:  56%|█████▌    | 28/50 [00:00<00:00, 52.24step/s]Training period 68/80:  70%|███████   | 35/50 [00:00<00:00, 56.39step/s]Training period 68/80:  84%|████████▍ | 42/50 [00:00<00:00, 59.67step/s]Training period 68/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.86step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 68/80: 100%|██████████| 50/50 [00:00<00:00, 55.10step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 69/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 69/80:  14%|█▍        | 7/50 [00:00<00:00, 65.16step/s]Training period 69/80:  28%|██▊       | 14/50 [00:00<00:00, 66.15step/s]Training period 69/80:  42%|████▏     | 21/50 [00:00<00:00, 66.75step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 69/80:  56%|█████▌    | 28/50 [00:00<00:00, 51.97step/s]Training period 69/80:  70%|███████   | 35/50 [00:00<00:00, 55.98step/s]Training period 69/80:  84%|████████▍ | 42/50 [00:00<00:00, 59.41step/s]Training period 69/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.72step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 69/80: 100%|██████████| 50/50 [00:00<00:00, 55.13step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]Collecting rollout flips:  80%|████████  | 161/200 [00:00<00:00, 1609.56flip/s]                                                                               Training period 70/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 70/80:  14%|█▍        | 7/50 [00:00<00:00, 65.47step/s]Training period 70/80:  28%|██▊       | 14/50 [00:00<00:00, 66.24step/s]Training period 70/80:  42%|████▏     | 21/50 [00:00<00:00, 66.30step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 70/80:  56%|█████▌    | 28/50 [00:00<00:00, 51.51step/s]Training period 70/80:  70%|███████   | 35/50 [00:00<00:00, 55.66step/s]Training period 70/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.89step/s]Training period 70/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.22step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 70/80: 100%|██████████| 50/50 [00:00<00:00, 54.77step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 71/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 71/80:  14%|█▍        | 7/50 [00:00<00:00, 65.11step/s]Training period 71/80:  28%|██▊       | 14/50 [00:00<00:00, 65.48step/s]Training period 71/80:  42%|████▏     | 21/50 [00:00<00:00, 66.09step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 71/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.75step/s]Training period 71/80:  70%|███████   | 35/50 [00:00<00:00, 55.35step/s]Training period 71/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.88step/s]Training period 71/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.97step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 71/80: 100%|██████████| 50/50 [00:00<00:00, 54.64step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 72/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 72/80:  14%|█▍        | 7/50 [00:00<00:00, 66.93step/s]Training period 72/80:  28%|██▊       | 14/50 [00:00<00:00, 66.63step/s]Training period 72/80:  42%|████▏     | 21/50 [00:00<00:00, 66.31step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 72/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.72step/s]Training period 72/80:  70%|███████   | 35/50 [00:00<00:00, 55.32step/s]Training period 72/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.88step/s]Training period 72/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.06step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 72/80: 100%|██████████| 50/50 [00:00<00:00, 54.90step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 73/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 73/80:  14%|█▍        | 7/50 [00:00<00:00, 64.88step/s]Training period 73/80:  28%|██▊       | 14/50 [00:00<00:00, 65.97step/s]Training period 73/80:  42%|████▏     | 21/50 [00:00<00:00, 66.28step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 73/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.59step/s]Training period 73/80:  70%|███████   | 35/50 [00:00<00:00, 55.37step/s]Training period 73/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.68step/s]Training period 73/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.97step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 73/80: 100%|██████████| 50/50 [00:00<00:00, 54.60step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]Collecting rollout flips:  56%|█████▌    | 111/200 [00:00<00:00, 1108.43flip/s]                                                                               Training period 74/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 74/80:  14%|█▍        | 7/50 [00:00<00:00, 66.58step/s]Training period 74/80:  28%|██▊       | 14/50 [00:00<00:00, 66.50step/s]Training period 74/80:  42%|████▏     | 21/50 [00:00<00:00, 66.19step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 74/80:  56%|█████▌    | 28/50 [00:00<00:00, 51.84step/s]Training period 74/80:  70%|███████   | 35/50 [00:00<00:00, 56.21step/s]Training period 74/80:  84%|████████▍ | 42/50 [00:00<00:00, 59.30step/s]Training period 74/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.26step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 74/80: 100%|██████████| 50/50 [00:00<00:00, 54.50step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]Collecting rollout flips: 100%|█████████▉| 199/200 [00:00<00:00, 1987.23flip/s]                                                                               Training period 75/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 75/80:  14%|█▍        | 7/50 [00:00<00:00, 66.52step/s]Training period 75/80:  28%|██▊       | 14/50 [00:00<00:00, 66.29step/s]Training period 75/80:  42%|████▏     | 21/50 [00:00<00:00, 66.46step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 75/80:  56%|█████▌    | 28/50 [00:00<00:00, 50.81step/s]Training period 75/80:  70%|███████   | 35/50 [00:00<00:00, 55.13step/s]Training period 75/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.51step/s]Training period 75/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.77step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 75/80: 100%|██████████| 50/50 [00:00<00:00, 55.02step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 76/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 76/80:  14%|█▍        | 7/50 [00:00<00:00, 66.05step/s]Training period 76/80:  28%|██▊       | 14/50 [00:00<00:00, 66.12step/s]Training period 76/80:  42%|████▏     | 21/50 [00:00<00:00, 65.65step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/3 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 76/80:  56%|█████▌    | 28/50 [00:00<00:00, 49.18step/s]Training period 76/80:  70%|███████   | 35/50 [00:00<00:00, 54.24step/s]Training period 76/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.19step/s]Training period 76/80:  98%|█████████▊| 49/50 [00:00<00:00, 60.84step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 76/80: 100%|██████████| 50/50 [00:00<00:00, 54.09step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 77/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 77/80:  14%|█▍        | 7/50 [00:00<00:00, 67.43step/s]Training period 77/80:  28%|██▊       | 14/50 [00:00<00:00, 66.96step/s]Training period 77/80:  42%|████▏     | 21/50 [00:00<00:00, 66.44step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 77/80:  56%|█████▌    | 28/50 [00:00<00:00, 52.33step/s]Training period 77/80:  70%|███████   | 35/50 [00:00<00:00, 56.58step/s]Training period 77/80:  84%|████████▍ | 42/50 [00:00<00:00, 59.55step/s]Training period 77/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.59step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 77/80: 100%|██████████| 50/50 [00:00<00:00, 55.77step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 78/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 78/80:  14%|█▍        | 7/50 [00:00<00:00, 65.23step/s]Training period 78/80:  28%|██▊       | 14/50 [00:00<00:00, 65.75step/s]Training period 78/80:  42%|████▏     | 21/50 [00:00<00:00, 65.67step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 78/80:  56%|█████▌    | 28/50 [00:00<00:00, 51.00step/s]Training period 78/80:  70%|███████   | 35/50 [00:00<00:00, 55.60step/s]Training period 78/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.85step/s]Training period 78/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.21step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 78/80: 100%|██████████| 50/50 [00:00<00:00, 55.11step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 79/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 79/80:  14%|█▍        | 7/50 [00:00<00:00, 66.92step/s]Training period 79/80:  28%|██▊       | 14/50 [00:00<00:00, 67.03step/s]Training period 79/80:  42%|████▏     | 21/50 [00:00<00:00, 67.17step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 79/80:  56%|█████▌    | 28/50 [00:00<00:00, 52.95step/s]Training period 79/80:  70%|███████   | 35/50 [00:00<00:00, 57.41step/s]Training period 79/80:  84%|████████▍ | 42/50 [00:00<00:00, 60.34step/s]Training period 79/80:  98%|█████████▊| 49/50 [00:00<00:00, 62.31step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 79/80: 100%|██████████| 50/50 [00:00<00:00, 56.27step/s]
+Collecting rollout flips:   0%|          | 0/200 [00:00<?, ?flip/s]                                                                   Training period 80/80:   0%|          | 0/50 [00:00<?, ?step/s]Training period 80/80:  14%|█▍        | 7/50 [00:00<00:00, 65.50step/s]Training period 80/80:  28%|██▊       | 14/50 [00:00<00:00, 66.16step/s]Training period 80/80:  42%|████▏     | 21/50 [00:00<00:00, 66.35step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 80/80:  56%|█████▌    | 28/50 [00:00<00:00, 51.44step/s]Training period 80/80:  70%|███████   | 35/50 [00:00<00:00, 55.81step/s]Training period 80/80:  84%|████████▍ | 42/50 [00:00<00:00, 58.95step/s]Training period 80/80:  98%|█████████▊| 49/50 [00:00<00:00, 61.35step/s]
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Greedy evaluation:   0%|          | 0/64 [00:00<?, ?flip/s][A
+                                                           [A
+Scoring validation batches:   0%|          | 0/2 [00:00<?, ?batch/s][A
+                                                                    [ATraining period 80/80: 100%|██████████| 50/50 [00:00<00:00, 55.35step/s]
+Plotting recorded metrics from events.out.tfevents.1797641409.Luchangs-MacBook-Air.local.81414.0
+Saved train_loss.png
+Saved validation_loss.png
+Saved validation_energy_gain.png
