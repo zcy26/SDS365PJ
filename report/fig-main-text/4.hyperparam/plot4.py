@@ -24,7 +24,7 @@ for i, param in enumerate(hyperparams):
             p = (str(p[0]), str(p[1]))
         data = np.load(data_dir[i] % p, allow_pickle=True)
         energy_diff.append(data["y"][-1])
-        energy_std.append(data["y_upper"][-1] - data["y_lower"][-1])
+        energy_std.append((data["y_upper"][-1] - data["y_lower"][-1])/2)
 
 fig, ax = plt.subplots(1, 3, figsize=(3.42, 2), constrained_layout=True, sharey=True)
 for i in range(3):

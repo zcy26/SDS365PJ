@@ -13,7 +13,7 @@
 \newcommand{\argmax}{\operatorname*{arg\,max}}
 \newcommand{\stopaction}{\textsc{stop}}
 \setlength{\emergencystretch}{2em}
-\title{\LARGE Navigating Spin-Glass Energy Landscapes with Deep Reinforcement Learning}
+\title{\vspace{-0.5in} Navigating Spin-Glass Energy Landscapes with Deep Reinforcement Learning}
 \author{Luchang Niu, Chengyan Zhang}
 \date{}
 
@@ -265,9 +265,11 @@ flips. Each new episode samples fresh couplings and resets its initial
 spins. Subsequently, each training period collects a fixed number of flip
 transitions using an $\epsilon$-greedy policy: with probability $\epsilon$,
 a uniformly random allowed spin is selected; otherwise
-Eq.~\eqref{eq:policy} is used. Random exploration selects flips, not STOP.
+Eq.~\eqref{eq:policy} is used. Random exploration will not select the STOP action.
 The exploration probability stays fixed within a collection period and
 decreases linearly across periods until reaching its final value.
+Note that both the warm-up and the $\epsilon$ random exploration only selects allowed spins,
+and no spin will be flipped twice.
 
 Replay contains tuples $(s,a,r,s',d_{\rm term})$, where $d_{\rm term}$ marks
 budget or available-spin exhaustion after a flip. STOP ends collection for

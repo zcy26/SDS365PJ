@@ -9,7 +9,7 @@ print(list(baseline.keys()))
 
 plt.figure(figsize=(3.42, 1.5))
 plt.plot(baseline["x"], baseline["y"],)
-plt.fill_between(baseline["x"], baseline["y_lower"], baseline["y_upper"], color="C0", alpha=0.3, label=r"$\pm 1$ std")
+plt.fill_between(baseline["x"], baseline["y_lower"], baseline["y_upper"], color="C0", alpha=0.3, label=r"$\pm 1$ standard error")
 plt.scatter(baseline["marker_x"], baseline["marker_y"], label=f"95% ending flip = {baseline['t95']}")
 plt.xlabel("Number of total spin flips")
 plt.ylabel(r"mean $E_{\text{RL}}-E_{\text{greedy}}$")

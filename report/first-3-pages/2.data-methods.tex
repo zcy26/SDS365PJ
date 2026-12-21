@@ -17,7 +17,7 @@ Note that all spins are allowed to be flipped by for only one time.
 If $a_t=1,\dots,N\neq \text{stop}$ is decided, the corresponding spin is flipped to produce $s_{t+1}$.
 The reward is defined to be the energy gain of the flip
 \begin{equation}
-    r_t=H_J(\bm \sigma_t) - H_j(\bm \sigma_{t+1}).
+    r_t=H_J(\bm \sigma_t) - H_J(\bm \sigma_{t+1}).
 \end{equation}
 An episode ends if $a_t=\text{stop}$ (where the award is zero), $t=T$, or if there is no spin to flip.
 All spins in the initial state $s_0$ is randomly drawn from $\pm 1$.
@@ -26,11 +26,11 @@ We seek a policy $\pi(\cdot)$ such that the accumulated reward $\sum_t r_t$ is m
 \subsection{Deep-Q Learning}
 Deep-Q learning is used to approach the problem. A parametrized Q function $Q(s,a)$ is trained to approximately satisfy the finite-horizon Bellman's equation:
 \begin{equation}
-    Q(s_t,a_t)=r_t+\max_{a'}Q_\theta(s_{t+1},a').
+    Q(s_t,a_t)=r_t+\max_{a'\in\mathcal{A}_{t+1}}Q_\theta(s_{t+1},a').
 \end{equation}
 More specifically, a graph neural network is used to parametrize $Q_{\theta}(s,a)$ for $a\neq \text{stop}$, and 
 $Q(s,a)$ is defined to be zero if $s$ is terminal or $a=\text{stop}$.
-Thus, if $Q_\theta(s,a)<0$ for all $a=1,\dots,N$, the stop action will be chosen.
+Thus, if $Q_\theta(s,a)<0$ for all spins that have not been flipped, the stop action will be chosen.
 
 One $Q$ function is trained with fixed graph topology (2D square lattice), graph size ($N$ spins), and flip budget $T$.
 The random coupling $J$ and initial configurations are repeatedly re-drawn in the on-the-fly data generation.
@@ -64,7 +64,7 @@ The NN architecture consists of a graph embedding part and a output part.
 The graph embedding part is a mesasge-passing graph neural network (GNN) \cite{gilmer2017}.
 It first projects the node features to a hidden vector of embedding dimension $d$, $\mathbf h^{(0)}_i\in\mathbb{R}^d$, then performs $K$ rounds of message passing update to produce node level-features $\mathbf z_i=\mathbf h_i^{(K)}$.
 In each round, $\mathbf m_i^{(k)}=\sum_{j\in \mathcal{N}(i)}e_{ij}\mathbf{h}_j^{(k-1)}$ is used as the message flowing to node $i$,
-and is aggregated to $\mathbf h_i^{(k-1)}$ through multi-layer perceptron (MLP) and normalization layer, producing $\mathbf{h}_i^{k+1}$.
+and is aggregated to $\mathbf h_i^{(k-1)}$ through multi-layer perceptron (MLP) and normalization layer, producing $\mathbf{h}_i^{k}$.
 The $K$ layers of message passing use the same parameters.
 In the output part, the node-level $\mathbf z_i$ is mean-pooled to a graph-level vector $\mathbf z_s$.
 A MLP then outputs a scalar for each node $i$ from $\mathbf z_i$, $\mathbf{z}_s$ and time $t/T$.
