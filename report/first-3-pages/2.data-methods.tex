@@ -62,7 +62,7 @@ The NN output is one real number on each node, used as the $Q$-value for each sp
 
 The NN architecture consists of a graph embedding part and a output part.
 The graph embedding part is a mesasge-passing graph neural network (GNN) \cite{gilmer2017}.
-It first projects the node features to a hidden vector of embedding dimension $d$, $\mathbf h^{(0)}_i\in\mathbb{R}^d$, then performs $K$ rounds of message passing update to produce node level-features $\mathbf z_i=\mathbf h_i^{(K)}$.
+It first projects the node features to a hidden vector of embedding dimension $d$, $\mathbf h^{(0)}_i\in\mathbb{R}^d$, then performs $K$ rounds of message passing update to produce node level features $\mathbf z_i=\mathbf h_i^{(K)}$.
 In each round, $\mathbf m_i^{(k)}=\sum_{j\in \mathcal{N}(i)}e_{ij}\mathbf{h}_j^{(k-1)}$ is used as the message flowing to node $i$,
 and is aggregated to $\mathbf h_i^{(k-1)}$ through multi-layer perceptron (MLP) and normalization layer, producing $\mathbf{h}_i^{k}$.
 The $K$ layers of message passing use the same parameters.
