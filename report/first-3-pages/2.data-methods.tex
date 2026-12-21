@@ -1,0 +1,75 @@
+\section{Data Used}
+Data is generated from our Ising model environment.
+
+\section{Method and Approach}
+
+\subsection{Optimization and a Decision Process}
+Fix a model $H_J$ and a finite flip buduge $T$, at time step $t$, the agent observes a state $s_t=(J,\bm \sigma_t, \bm C_t)$,
+where $J$ are the (fixed) couplings, $\bm \sigma_t\in\{+1,-1\}^N$ is the current spin configuration, and $\bm C_t\in\mathbb{Z}^N$ contains the number of times each spin has been flipped.
+The time step $t=\sum_iC_i$ is the total number of performed flips.
+An action $a_t\in\mathcal{A}_t$ is decided from the state $s_t$ through certain policy $a_t=\pi(s_t)$.
+The action space is
+\begin{equation}
+    \mathcal{A}_t=\{i\,|\,(C_t)_i=0\}\cup \{\text{stop}\}.
+\end{equation}
+i.e., flip one spin that has not been flipped, or stop flipping and terminate.
+Note that all spins are allowed to be flipped by for only one time.
+If $a_t=1,\dots,N\neq \text{stop}$ is decided, the corresponding spin is flipped to produce $s_{t+1}$.
+The reward is defined to be the energy gain of the flip
+\begin{equation}
+    r_t=H_J(\bm \sigma_t) - H_j(\bm \sigma_{t+1}).
+\end{equation}
+An episode ends if $a_t=\text{stop}$ (where the award is zero), $t=T$, or if there is no spin to flip.
+All spins in the initial state $s_0$ is randomly drawn from $\pm 1$.
+We seek a policy $\pi(\cdot)$ such that the accumulated reward $\sum_t r_t$ is maximized, and hence the energy is minimalized.
+
+\subsection{Deep-Q Learning}
+Deep-Q learning is used to approach the problem. A parametrized Q function $Q(s,a)$ is trained to approximately satisfy the finite-horizon Bellman's equation:
+\begin{equation}
+    Q(s_t,a_t)=r_t+\max_{a'}Q_\theta(s_{t+1},a').
+\end{equation}
+More specifically, a graph neural network is used to parametrize $Q_{\theta}(s,a)$ for $a\neq \text{stop}$, and 
+$Q(s,a)$ is defined to be zero if $s$ is terminal or $a=\text{stop}$.
+Thus, if $Q_\theta(s,a)<0$ for all $a=1,\dots,N$, the stop action will be chosen.
+
+One $Q$ function is trained with fixed graph topology (2D square lattice), graph size ($N$ spins), and flip budget $T$.
+The random coupling $J$ and initial configurations are repeatedly re-drawn in the on-the-fly data generation.
+% The generlizability to $J$ instances and graph sizes will tested later.
+% When testing a learned $Q$ function, new couplings $J$ will be drawn, and the average behavior is used to assess the quality of the Q function.
+
+The Double-DQN strategy is used to train the model \cite{vanhasselt2016}.
+A buffer containing many transition datapoints $(s,a,r,s')$ are used as the dataset.
+An online network $Q_\theta$ and a target network $Q_{\bar{\theta}}$ is kept.
+The online network is updated and is used as the policy for on-the-fly data collection, while the target network has frozen parameters and is used as the target for the RHS of Bellman's equatiosn.
+Double-DQN uses the online network to select the best $a'$ for $s'$, and uses the target network to compute $Q(s',a')$ for the $\max_a'$ term in the Bellman's equation.
+The target network is periodically synchronized with the online network.
+Buffer collection and training are performed together, and a seperate validation is used for checkpoint selection, see Supplementary Materials \ref{subsec:training}-\ref{subsec:validation} for details.
+
+% We test a learned $Q$ functions on fixed graph topology, graph sizes and flip budget are fixed, and the $Q$ function is evaluated on freshly drawn couplings $J$.
+% We compare the RL policy with a naive greedy algorithm that flips the spin that has largest energy gain and stops one all spin flips increases energy.
+% The quality of the RL is assessed by the averaging behavior across all the drawn samples.
+% See Supplementary Materials \ref{subsec:test} for details.
+
+\subsection{Graph Neural Network}
+We use an architecture similar to, but different from, ref \cite{fan2023} to parameterize $Q(s,a)$.
+The NN inputs consist of edge, node and graph-level features.
+The edge feature is a number, the bond energy $e_{ij}=J_{ij}\sigma_i\sigma_j$ for an edge $(i,j)$.
+The node feature is a 3d vector $\mathbf{v}_i\in\mathbb{R}^3$, consisting of local stablity $\lambda_i=\sum_{j\in\mathcal{N}(i)}e_{ij}$,
+second-order moment $q_i^{(2)}=\sum_{j\in\mathcal{N}(i)}e_{ij}^2$ and the normalized number of flips $C_i/T$,
+where $\mathcal{N}(i)$ is the neighbor of $i$.
+The graph-level feature is a number, the normlized time $t/T$.
+The NN output is one real number on each node, used as the $Q$-value for each spin flip $a$.
+
+The NN architecture consists of a graph embedding part and a output part.
+The graph embedding part is a mesasge-passing graph neural network (GNN) \cite{gilmer2017}.
+It first projects the node features to a hidden vector of embedding dimension $d$, $\mathbf h^{(0)}_i\in\mathbb{R}^d$, then performs $K$ rounds of message passing update to produce node level-features $\mathbf z_i=\mathbf h_i^{(K)}$.
+In each round, $\mathbf m_i^{(k)}=\sum_{j\in \mathcal{N}(i)}e_{ij}\mathbf{h}_j^{(k-1)}$ is used as the message flowing to node $i$,
+and is aggregated to $\mathbf h_i^{(k-1)}$ through multi-layer perceptron (MLP) and normalization layer, producing $\mathbf{h}_i^{k+1}$.
+The $K$ layers of message passing use the same parameters.
+In the output part, the node-level $\mathbf z_i$ is mean-pooled to a graph-level vector $\mathbf z_s$.
+A MLP then outputs a scalar for each node $i$ from $\mathbf z_i$, $\mathbf{z}_s$ and time $t/T$.
+More details of model architectures are given in Supplementary Materials \ref{subsec:nninput}-\ref{subsec:nnshape}.
+
+One importance difference between our architecture and the reference \cite{fan2023} is that our input features are based on bond energies $J_{ij}\sigma_i\sigma_j$,
+and our model is thus exactly invaraint under the gauge transformation $\sigma_i\mapsto p_i\sigma_i$, $J_{ij}\mapsto p_iJ_{ij}p_j$, where $p_i\in\{+1,-1\}$,
+while the reference is not.

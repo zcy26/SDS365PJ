@@ -1,6 +1,6 @@
-\documentclass[11pt]{article}
+\documentclass[11pt, twocolumn]{article}
 
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.75in]{geometry}
 \usepackage{amsmath,amssymb,bm}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -14,11 +14,24 @@
 \newcommand{\stopaction}{\textsc{stop}}
 \setlength{\emergencystretch}{2em}
 \title{\LARGE Navigating Spin-Glass Energy Landscapes with Deep Reinforcement Learning}
-\author{}
+\author{Luchang Niu, Chengyan Zhang}
 \date{}
 
 \begin{document}
 \maketitle
+
+\input{first-3-pages/1.problem.tex}
+\input{first-3-pages/2.data-methods.tex}
+\input{first-3-pages/3.results.tex}
+\input{first-3-pages/4.ai.tex}
+
+
+\onecolumn
+\appendix
+
+\begin{center}
+    {\LARGE\bfseries Supplementary Materials}
+\end{center}
 
 \section{Introduction}
 
@@ -135,7 +148,7 @@ the action is
  \end{cases}
  \label{eq:policy}
 \end{equation}
-A spin tied with zero is therefore selected rather than stopped.
+Note that a proposed spin flip with $Q=0$ will be selected and performed, rather than stopped.
 The episode also ends when its budget is exhausted; with no repeated
 flips it lasts at most $\min(T,N)$ flips.
 
@@ -153,7 +166,7 @@ which has the same energy in this zero-field model. Effective stopping
 matters when complete once-per-spin trajectories would otherwise undo
 their net energy gain.
 
-\subsection{Graph features and episode history}
+\subsection{Input to the Q-Network}\label{subsec:nninput}
 
 Each physical bond is represented by two directed computational edges with
 the same scalar feature $e_{ij}=e_{ji}$. This permits messages in both
@@ -177,14 +190,14 @@ Normalized counts provide spin-specific history, while $t/T$
 records elapsed progress. Their interpretation depends on the chosen
 budget, which is therefore held fixed within a training configuration.
 
-Snapshots are constructed independently of later flips. During learning,
-PyTorch Geometric batches several graphs as disconnected components:
-message passing and mean pooling are performed separately within each
-component, preserving the correspondence between spins and their scores.
+% Snapshots are constructed independently of later flips. During learning,
+% PyTorch Geometric batches several graphs as disconnected components:
+% message passing and mean pooling are performed separately within each
+% component, preserving the correspondence between spins and their scores.
 
-\subsection{Signed message-passing Q-network}
+\subsection{Architecture of the Q-network}\label{subsec:nnshape}
 
-The encoder maps every node to a $d$-dimensional embedding. Its initial
+The graph embedding network maps every node to a $d$-dimensional embedding. Its initial
 projection is
 \begin{equation}
  \mathbf h_i^{(0)}=\relu(W_1\mathbf v_i),
@@ -212,7 +225,7 @@ controls its magnitude, with a positive floor for zero or very small norms.
 All linear transformations are bias-free. The matrices $W_2,W_3,W_4$ are
 shared across rounds in all experiments.
 
-Set $\mathbf z_i=\mathbf h_i^{(K)}$. The decoder forms a mean graph embedding
+Set $\mathbf z_i=\mathbf h_i^{(K)}$. The output decoder network forms a mean graph embedding
 and a shared state-action input,
 \begin{equation}
  \mathbf z_s=\frac1N\sum_i\mathbf z_i,
@@ -228,7 +241,7 @@ allowing either sign of Q-value. Global history enters the decoder after
 message passing. The network returns one score per node in a single forward
 pass; the stopping decision is applied outside the network.
 
-With tied weights, the parameter count is
+With weights shared across the $K$ rounds, the parameter count is
 $P=\tfrac{11}{2}d^2+d(p+g)+d/2$. The reference setting $d=64$, $K=5$,
 $p=3$, and $g=1$ therefore contains 22,816 trainable parameters.
 Figure~\ref{fig:pipeline} summarizes inference and training.
@@ -240,12 +253,12 @@ Figure~\ref{fig:pipeline} summarizes inference and training.
  through signed message-passing rounds, followed by mean pooling and a
  shared decoder. Available-spin scores are compared with the fixed STOP
  value of zero. (b) Training alternates fresh episode collection and updates
- from CPU replay. The online network selects the next action for a target,
+ from the replay buffer. The online network selects the next action for a target,
  while a periodically synchronized target network evaluates that action.}
  \label{fig:pipeline}
 \end{figure}
 
-\subsection{Replay collection and Double DQN optimization}
+\subsection{Replay collection and Double DQN optimization}\label{subsec:training}
 
 Training begins with a replay warm-up of uniformly random allowed spin
 flips. Each new episode samples fresh couplings and resets its initial
@@ -261,20 +274,20 @@ budget or available-spin exhaustion after a flip. STOP ends collection for
 that episode without adding a separate replay tuple. If the collection
 quota interrupts an episode before actual termination, its last stored
 transition remains nonterminal. Old entries are discarded when the replay
-capacity is exceeded. Graph snapshots reside on CPU and sampled minibatches
-are moved to the network device for optimization.
+capacity is exceeded.
 
 We use one-step Double DQN~\cite{vanhasselt2016}, with online parameters
 $\theta$ and fixed target parameters $\bar\theta$ between synchronization
-events. For a nonterminal successor state with available actions, let
+events. For a nonterminal "next" state $s'$ with available actions, let
 \begin{equation}
  i_* = \argmax_{i\in\mathcal A(s')}Q_\theta(s',i).
 \end{equation}
+be the best spin flip determined from the online $Q$ function.
 The target for a replay transition is
 \begin{equation}
  y=
  \begin{cases}
- r+\gamma Q_{\bar\theta}(s',i_*),
+ r+ Q_{\bar\theta}(s',i_*),
    &d_{\rm term}=0,\ \mathcal A(s')\ne\varnothing,
       \ Q_\theta(s',i_*)\geq0,\\
  r,&\text{otherwise}.
@@ -294,7 +307,7 @@ Targets are detached from differentiation. Adam updates the online network,
 with each gradient component clipped to $[-1,1]$. Target weights are copied
 from the online network at the end of every specified number of periods.
 
-\subsection{Training monitoring and checkpoint selection}
+\subsection{Training monitoring and checkpoint selection}\label{subsec:validation}
 
 Validation uses a fixed pool of couplings, distinct from the
 fresh episodes used for replay collection. At each evaluation the policy
@@ -317,7 +330,7 @@ $\widetilde x_1=x_1$ and
 $\widetilde x_k=\alpha\widetilde x_{k-1}+(1-\alpha)x_k$, with
 $0\leq\alpha<1$. Smoothing is used only for plotting.
 
-\subsection{Matched-instance testing and trajectory diagnostics}
+\subsection{Matched-instance testing and trajectory diagnostics}\label{subsec:test}
 
 Testing evaluates multiple seeded instances under one configuration.
 For every instance, RL and greedy receive identical couplings and initial
@@ -427,7 +440,7 @@ state has been reached.
 \section{Baseline performance}
 \label{sec:baseline}
 
-\subsection{Experimental configuration}
+\subsection{Experimental configuration}\label{subsec:baselineset}
 
 Table~\ref{tab:settings} gives the baseline training settings.
 We trained the baseline on a periodic $8\times8$ square lattice
@@ -435,7 +448,7 @@ with 64 spins, Gaussian couplings of unit standard deviation, random initial
 spins, and at most one RL flip per spin. The GNN uses five tied
 message-passing rounds, width 64, three node features, and one global
 history feature. It has 22,816 trainable parameters. Python, NumPy, and
-PyTorch use global seed 42; training runs on CPU.
+PyTorch use global seed 42.
 
 The training budget is 80 periods of 50 optimizer steps, for 4,000 updates.
 Each period collects 200 new transitions after the initial warm-up of
@@ -698,6 +711,7 @@ gain and evaluated it on the same 100 test instances on the $8\times8$ lattice.
  \begin{subfigure}{0.56\linewidth}
   \includegraphics[width=\linewidth]{figures/depth/best_so_far_difference_stopping.pdf}
   \caption{Lowest energies reached by each flip.}
+  \label{subfig:best-depth-curves}
  \end{subfigure}
  \par\medskip
  \begin{subfigure}{0.56\linewidth}
@@ -784,6 +798,7 @@ energy gain and evaluated on the same 100 matched test instances.
  \begin{subfigure}{0.56\linewidth}
   \includegraphics[width=\linewidth]{figures/embedding/best_so_far_difference_stopping.pdf}
   \caption{Lowest energy reached by each flip.}
+  \label{subfig:best-embedding-curves}
  \end{subfigure}
  \par\medskip
  \begin{subfigure}{0.56\linewidth}
@@ -988,25 +1003,7 @@ energy units above its own minimum for this schedule, compared with
 0.44 units for constant $\epsilon=0.1$.
 
 \FloatBarrier
-\begin{thebibliography}{9}
-\bibitem{edwards1975}
-S.~F. Edwards and P.~W. Anderson.
-Theory of spin glasses.
-\emph{Journal of Physics F: Metal Physics}, 5:965--974, 1975.
-\href{https://doi.org/10.1088/0305-4608/5/5/017}{doi:10.1088/0305-4608/5/5/017}.
-
-\bibitem{fan2023}
-C. Fan, M. Shen, Z. Nussinov, Z. Liu, Y. Sun, and Y.-Y. Liu.
-Searching for spin glass ground states through deep reinforcement learning.
-\emph{Nature Communications}, 14:725, 2023.
-\href{https://doi.org/10.1038/s41467-023-36363-w}{doi:10.1038/s41467-023-36363-w}.
-
-\bibitem{vanhasselt2016}
-H. van Hasselt, A. Guez, and D. Silver.
-Deep reinforcement learning with Double Q-learning.
-\emph{Proceedings of the AAAI Conference on Artificial Intelligence},
-30(1), 2016.
-\href{https://arxiv.org/abs/1509.06461}{arXiv:1509.06461}.
-\end{thebibliography}
+\bibliographystyle{unsrt}
+\bibliography{references}
 
 \end{document}

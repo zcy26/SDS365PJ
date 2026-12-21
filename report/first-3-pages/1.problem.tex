@@ -1,0 +1,15 @@
+\section{Problem Statement}
+
+Ising spin glasses are Ising models with coupling strength drawn from a Gaussian distribution.
+Because the model can contain both positive and negative couplings, finding the low-energy states of such models are not trivial.
+It is proposed \cite{fan2023} that reinforcement learning (RL) can be used to strategically flip spins from some initial configurations to obtain a low-energy state of the model.
+We seek to follow the same idea and investigate some behaviors of such RL approach.
+
+More specifically, consider a graph $G=(V, E)$ with with $N$ vertices and $M$ edges, we place one spin $\sigma_i\in\{+1,-1\}$ on each vertex, and consider the following Ising Hamiltonian:
+\begin{equation}
+    H_{J}(\bm \sigma)=-\sum_{\langle i, j\rangle\in E}J_{ij}\sigma_i\sigma_j,
+\end{equation}
+where the coupling $J_{ij}$ are drawn from a Gaussian distribution and fixed afterwards (the Edwards-Anderson model \cite{edwards1975}).
+We want to use RL to learn a policy that can obtain low-energy states, and can generalize across different drawn couplings $\bm J$ or different graphs $G$.
+
+

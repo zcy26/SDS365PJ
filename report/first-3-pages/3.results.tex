@@ -1,0 +1,95 @@
+\section{Results and Conclusions}
+In all of our training and testing, the flip budget $T$ is fixed to the number of spins $N$.
+We assess the quality of a Q function by testing it on fixed graph topology, graph size and flip budget $T=N$.
+For all tests, A hundred independent couplings $J$ and initial configurations are drawn, and the learned $Q$ function is used to optimize the drawn instances.
+The RL outcome is then compared with a naive greedy algorithm, where the spin with largest energy gain is flipped in each step, untill all spin flips increase energy.
+The behavior is averaged on all the drawn couplings $J$.
+See Supplementary Materials \ref{subsec:test} for more details of testing.
+More detailed results can be found in Supplementary Materials \ref{sec:baseline}-\ref{sec:exploration}.
+
+\subsection{Baseline}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.97\linewidth]{fig-main-text/1.training_curve/fig1.pdf}
+    \caption{\footnotesize Training Curve showing train and validation Bellman loss and energy gain.}
+    \label{mainfig:train-curve}
+\end{figure}
+
+We train the Deep-Q learning on $8\times8$ 2D square lattices.
+The exact hyperparameter setting is in \ref{subsec:baselineset}.
+The training curve is shown in figure \ref{mainfig:train-curve}.
+The drastic oscillations in the first 1000-2000 steps are likely due to the target network synchronization.
+Both training loss and validation loss decreases over the training, suggesting that the $Q$ function is learning meaningful information.
+
+We further test the learned $Q$ function on 100 freshly drawn couplings $J$ on the same $8\times 8$ square lattice.
+We compute difference of the best energy visited in the first $t$ flip $E^{\text{best}}(t)=\min_{\tau\leq t}E(t)$ between RL and the greedy algorithm, averaged across the drawn test instances,
+and is shown as a function of $t$ in the blue curve of figure \ref{mainfig:size}.
+% The energy evolution compared with greedy algorithm is shown in figure \ref{mainfig:baseline}.
+% The evolution of best energy visited during RL optimization is compared against the greedy algorithm and averaged across the drawn test instances (see Supplementary Materials \ref{subsec:test} for the exact definition),
+% and is shown as the blue curve of figure \ref{mainfig:size}.
+Compared with the greedy algorithm, the RL energy is higher during the start of the optimization, but lower towards the end.
+It demonstrates that RL has the ability to forsee some long-term benefits, and thus select some non-optimal flips at the beginning for better long-term energy-gain.
+
+% In Supplementary Material Figure \ref{fig:baseline-stopping}, the time at which RL first reaches its minimal energy is compared with the time at which RL chooses to stop.
+% It is seen that the minimal-energy time is not far away from the actual stop time, indicating that the RL has also learned to stop when further flips worsen the energy.
+
+% \begin{figure}[!htbp]
+%     \centering
+%     \includegraphics[width=0.97\linewidth]{fig-main-text/2.baseline_testing/fig2.pdf}
+%     \caption{\footnotesize Energy evolution on 100 test instances. The line is the average energy difference between RL and greedy,
+%     and the shade gvies $\pm 1$ standard error, i.e., $\pm s/\sqrt{N}$ for standard deviation $s$ and instance number $N$.
+%     The point gives the flip where 95\% of the instances have stopped.}
+%     \label{mainfig:baseline}
+% \end{figure}
+
+\subsection{Generalization to Larger Lattices}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.97\linewidth]{fig-main-text/3.size/fig3.pdf}
+    \caption{\footnotesize The difference of best energy visited per spin for RL and greedy on different sizes.
+    The $Q$ function is only trained on $L=8$ lattices.
+    The line is the average energy difference between RL and greedy as the optimization progresses, and the shade gvies $\pm 1$ standard error.
+    $L$ is the linear size, and the number of spin is $N=L^2$.
+    }
+    \label{mainfig:size}
+\end{figure}
+
+The adopted graph neural network is size-agnostic, and is thus expected to generalize towards larger graph sizes.
+To test the generalization, we apply the $Q$-function trained on $8\times8$ lattices to larger square lattices of size $12\times 12$ to $24\times 24$.
+Figure \ref{mainfig:size} shows the best energy difference between RL and greedy algorithm across different graph sizes.
+The energy and the number of flip is normalized by the number of spins $N=L^2$.
+% Note that we report the best visist energy here instead of the latest energy.
+% To compare between lattices, we show the flips per spin and energy difference per spin.
+It is seen that even if training consist of only $8\times 8$ square lattices, the same learned $Q$ functions can be applied to much larger lattices with similar qualities,
+demonstrating the size-transferability of graph neural networks.
+
+
+\subsection{Hyperparameters Tuning}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.97\linewidth]{fig-main-text/4.hyperparam/fig4.pdf}
+    \caption{\footnotesize Hyperparameters tuning. The verticle axis shows the average difference of final best energy visited between RL and greedy algorithm.
+    The error bar is $\pm 1$ standard error. These datapoints correspond to the rightmost point of the lines in figure \ref{subfig:best-depth-curves}, \ref{subfig:best-embedding-curves} and \ref{fig:exploration-best}.
+    The horizontal axis shows the hyperparameter: number of message passing layers, embedding dimension and explroation $\epsilon$.
+    We uses $\epsilon$ annealing in training (see \ref{subsec:training}), and the average of initial and fianl $\epsilon$ is reported here.}
+    \label{mainfig:hyperparam}
+\end{figure}
+
+To further investigate the behavior of the RL, we investigate the effect of different hyperparameters.
+The effect of three hyperparameters are investigated: the number of message passing layers, the embedding dimension of node features, and the exploration probability $\epsilon$.
+Figure \ref{mainfig:hyperparam} shows the average difference of final best energy (i.e., the best energy along the whole trajectory) between RL and greedy algorithm on 100 test instances.
+All models are trained and tested on $8\times 8$ 2D square lattices.
+
+It is seen that 5 layers of message passing, embedding dimension 64 and average $\epsilon=0.1$ yields the best result on the $8\times 8$ testing.
+The deepest and widest network are both worsen to networks of intermediate depth and width.
+It might suggest certain overfitting to be investigated further.
+% It's also seen that no exploration $\epsilon=0$ has similar performance of the best exploration,
+It also remains to be investigated whether similar trends persist as the Q function is applied to larger lattices.
+
+\subsection{Conclusion}
+We use RL with a GNN-based Q-function to optimize spin-glass models,
+and find that the resulting RL outperforms naive greedy algorithm, and can transfer across graph sizes.
+The effect of hyperparameters are investigated.
